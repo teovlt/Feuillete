@@ -1,0 +1,4 @@
+{
+  "extends": "@feuillete/config/tsconfig/node.json",
+  "include": ["src", "test", "drizzle.config.ts", "tsup.config.ts", "vitest.config.ts"]
+}

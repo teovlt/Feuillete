@@ -1,0 +1,41 @@
+/* Généré depuis docs/design/tokens.json (couleurs jour / « Carnet de nuit »). Ne pas modifier à la main :
+   relancer `pnpm --filter @feuillete/mobile theme` après une modification des jetons. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-paper: 243 238 228;
+  --color-paper-grid: 246 242 233;
+  --color-card: 255 253 248;
+  --color-ink: 30 42 71;
+  --color-ink-soft: 90 100 128;
+  --color-tomato: 194 58 34;
+  --color-tomato-pressed: 169 48 27;
+  --color-on-tomato: 255 255 255;
+  --color-basil: 63 110 74;
+  --color-on-basil: 255 255 255;
+  --color-mie: 230 217 191;
+  --color-mie-dark: 205 185 143;
+  --color-grid: 220 226 236;
+  --color-holes: 217 209 193;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: 22 30 51;
+    --color-paper-grid: 22 30 51;
+    --color-card: 31 41 68;
+    --color-ink: 243 238 228;
+    --color-ink-soft: 169 177 199;
+    --color-tomato: 232 115 92;
+    --color-tomato-pressed: 212 95 72;
+    --color-on-tomato: 22 30 51;
+    --color-basil: 127 176 138;
+    --color-on-basil: 22 30 51;
+    --color-mie: 58 52 38;
+    --color-mie-dark: 140 123 87;
+    --color-grid: 38 48 74;
+    --color-holes: 46 58 88;
+  }
+}

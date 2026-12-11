@@ -1,0 +1,44 @@
+{
+  "name": "@feuillete/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "tsup",
+    "start": "node dist/server.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@better-auth/expo": "^1.7.30",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/rate-limit": "^11.3.0",
+    "@feuillete/shared": "workspace:*",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.9",
+    "fastify-plugin": "^5.0.1",
+    "fastify-type-provider-zod": "^7.0.0",
+    "postgres": "^3.4.11",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@feuillete/config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.16.0",
+    "pino-pretty": "^13.2.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

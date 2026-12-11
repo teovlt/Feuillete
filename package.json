@@ -1,0 +1,37 @@
+{
+  "name": "feuillete",
+  "private": true,
+  "description": "Feuilleté, le carnet de recettes qu'on se passe entre proches (app Android + API).",
+  "license": "SEE LICENSE IN LICENSE",
+  "packageManager": "pnpm@9.3.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel --filter=@feuillete/api --filter=@feuillete/mobile",
+    "dev:api": "pnpm --filter @feuillete/api dev",
+    "dev:mobile": "pnpm --filter @feuillete/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @feuillete/api db:generate",
+    "db:migrate": "pnpm --filter @feuillete/api db:migrate",
+    "db:seed": "pnpm --filter @feuillete/api db:seed",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
+    "typescript": "~6.0.3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}": "prettier --write --ignore-unknown"
+  }
+}

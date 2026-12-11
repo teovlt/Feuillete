@@ -1,4 +1,9 @@
-dist/
-.next/
-node-modules/
+legacy
 pnpm-lock.yaml
+dist
+coverage
+.expo
+.turbo
+apps/api/drizzle/meta
+docs/design/canvas
+docs

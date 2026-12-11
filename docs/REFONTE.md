@@ -203,7 +203,7 @@ Ce qu'on définira :
 | 0 | **Audit & plan** | Ce document | ✅ validé |
 | 1 | Identité & DA | Nom, 3 planches de direction → 1 retenue, logo, palette, typo → [DA.md](DA.md) | ✅ validée le 11/12/2026 |
 | 2 | Spéc produit | Périmètre MVP vs v1.1, parcours utilisateurs, liste des écrans, maquettes basse fidélité → [SPEC.md](SPEC.md) | ✅ validée le 11/12/2026 |
-| 3 | Fondations | Monorepo, CI, schéma de base de données, auth, squelette Expo + API qui se parlent | ← **on est ici** ✋ |
+| 3 | Fondations | Monorepo, CI, schéma de base de données, auth, squelette Expo + API qui se parlent → [README](../README.md) | ← **on est ici** : faite, en attente de validation ✋ |
 | 4 | Backend | Endpoints MVP + tests + seed | ✋ |
 | 5 | Design system mobile | Tokens + composants (boutons, cartes recette, champs, sheets…) | ✋ |
 | 6 | Écrans par lots | Auth/onboarding → Découvrir/Recherche → Recette/Mode cuisine → Création → Profil/Carnets → Courses → Social/Notifs | ✋ par lot |

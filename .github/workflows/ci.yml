@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "refonte/**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: feuillete
+          POSTGRES_PASSWORD: feuillete
+          POSTGRES_DB: feuillete_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U feuillete -d feuillete_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://feuillete:feuillete@localhost:5432/feuillete_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Types
+        run: pnpm typecheck
+      - name: Tests (API sur Postgres, paquet partagé, composants mobiles)
+        run: pnpm test
+      - name: Build de l'API
+        run: pnpm --filter @feuillete/api build
+      - name: Migrations sans écart avec le schéma
+        working-directory: apps/api
+        run: |
+          pnpm exec drizzle-kit check
+          pnpm exec drizzle-kit generate --name=ci-drift-check | tee /tmp/drift.txt
+          if ! grep -q "No schema changes" /tmp/drift.txt; then echo "::error::Le schéma Drizzle a changé sans migration (pnpm db:generate)."; exit 1; fi
+
+  mobile-bundle:
+    name: Bundle Android (expo export)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Expo doctor
+        working-directory: apps/mobile
+        run: pnpm dlx expo-doctor
+      - name: Export du bundle Android
+        working-directory: apps/mobile
+        run: pnpm exec expo export --platform android --output-dir dist
