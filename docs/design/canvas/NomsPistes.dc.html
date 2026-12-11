@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Feuilleté, pistes de nom</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;family=Work+Sans:wght@400;500;600&amp;family=Caveat:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C23A22}a:hover{color:#8F2A18}
+h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer}
+.ys{font-family:'Young Serif',serif;font-weight:400;line-height:1.15}
+.cv{font-family:Caveat,cursive;color:#C23A22;line-height:1.1}
+.grid{background-color:#F6F2E9;background-image:linear-gradient(#DCE2EC 1px,transparent 1px),linear-gradient(90deg,#DCE2EC 1px,transparent 1px);background-size:16px 16px}
+.ph{width:340px;height:720px;box-sizing:border-box;border-radius:44px;border:10px solid #1E2A47;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card{background:#FFFDF8;border:1.5px solid #1E2A47;box-shadow:2px 3px 0 #1E2A47;border-radius:6px}
+.tape{position:absolute;top:-10px;width:78px;height:22px;background:#E6D9BF;opacity:.92;transform:rotate(-4deg);z-index:1}
+.polar{border:6px solid #FFFFFF;box-shadow:0 1px 0 rgba(30,42,71,.25)}
+.chip{font-size:12px;padding:5px 10px;border:1.5px solid #1E2A47;border-radius:99px;background:#FFFDF8;white-space:nowrap}
+.chip.on{background:#1E2A47;color:#F3EEE4}
+.btn{height:50px;border:1.5px solid #1E2A47;border-radius:6px;background:#C23A22;color:#FFFFFF;font-size:15px;font-weight:600;box-shadow:2px 3px 0 #1E2A47}
+.btn2{height:50px;border:1.5px solid #1E2A47;border-radius:6px;background:#FFFDF8;color:#1E2A47;font-size:15px;font-weight:600}
+.tabs{display:flex;justify-content:space-around;align-items:center;padding:10px 8px 16px;border-top:1.5px solid #1E2A47;background:#FFFDF8;margin-top:auto}
+.tab{background:none;border:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.tab.plus{background:#1E2A47;border-radius:22px}
+.iconbtn{width:44px;height:44px;border:1.5px solid #1E2A47;border-radius:22px;background:#FFFDF8;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+</style>
+</helmet>
+<div style="width: 1600px; height: 1630px; box-sizing: border-box; padding: 60px 64px; background: #F3EEE4; color: #1E2A47; font-family: 'Work Sans', sans-serif; display: flex; flex-direction: column; gap: 40px">
+  <div style="display: flex; flex-direction: column; gap: 10px"><div class="lbl">Nom · pistes</div>
+    <h1 class="ys" style="font-size: 46px; line-height: 1.05">Un nom qui fait carnet <span style="color: #C23A22">et</span> cuisine</h1>
+    <p style="font-size: 15px; max-width: 980px; line-height: 1.5">21 pistes. Le tampon reste le même, seule la lettre change. Disponibilité : une recherche web rapide sur les stores, pas une vérification de marque (à faire sur la base INPI avant de choisir).</p>
+    <div style="display: flex; gap: 20px"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #3F6E4A"></span>aucune appli trouvée</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #C23A22"></span>nom déjà utilisé</span><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px"><span style="width: 12px; height: 12px; border-radius: 6px; background: #E6D9BF"></span>pas encore cherché</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: baseline; gap: 14px"><h2 class="ys" style="font-size: 28px">Un mot, deux sens</h2><span style="font-size: 14px">Le même mot parle du carnet et de la cuisine.</span></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 18px"><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-color: #C23A22; box-shadow: 2px 3px 0 #C23A22"><span style="position: absolute; top: -10px; right: 12px; font-family: Caveat, cursive; font-size: 20px; color: #C23A22; background: #F3EEE4; padding: 0 6px">coup de cœur</span>
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">P</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Papillote</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>la papillote de Noël cache un petit mot en papier</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la cuisson en papillote</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #3F6E4A; color: #FFFFFF; border-radius: 99px; padding: 3px 9px">aucune appli trouvée</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-color: #C23A22; box-shadow: 2px 3px 0 #C23A22"><span style="position: absolute; top: -10px; right: 12px; font-family: Caveat, cursive; font-size: 20px; color: #C23A22; background: #F3EEE4; padding: 0 6px">retenu !</span>
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">F</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Feuilleté</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>on feuillette son carnet</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la pâte feuilletée</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #3F6E4A; color: #FFFFFF; border-radius: 99px; padding: 3px 9px">aucune appli trouvée</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-color: #C23A22; box-shadow: 2px 3px 0 #C23A22"><span style="position: absolute; top: -10px; right: 12px; font-family: Caveat, cursive; font-size: 20px; color: #C23A22; background: #F3EEE4; padding: 0 6px">coup de cœur</span>
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">P</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Petits Carreaux</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>le cahier à petits carreaux, notre fond</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>le carrelage de la cuisine</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #3F6E4A; color: #FFFFFF; border-radius: 99px; padding: 3px 9px">aucune appli trouvée</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="66" text-anchor="middle" font-family="Young Serif, serif" font-size="32" fill="#1E2A47">M</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Mille-Feuille</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>mille pages de recettes</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>le gâteau</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #C23A22; color: #FFFFFF; border-radius: 99px; padding: 3px 9px">nom déjà utilisé</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">A</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Ardoise</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>l'ardoise où l'on écrit</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>l'ardoise du bistrot, le plat du jour</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #C23A22; color: #FFFFFF; border-radius: 99px; padding: 3px 9px">nom déjà utilisé</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">B</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Brouillon</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>le cahier de brouillon</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>on y entend « bouillon »</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">F</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Feuille de Chou</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>un petit journal maison</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>le chou</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">P</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Papier Sulfurisé</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>une feuille de papier</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>celle qui va au four</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div></div></div><div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: baseline; gap: 14px"><h2 class="ys" style="font-size: 28px">Jeux de mots</h2><span style="font-size: 14px">Une expression du papier, avec un ingrédient glissé dedans.</span></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 18px"><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; border-color: #C23A22; box-shadow: 2px 3px 0 #C23A22"><span style="position: absolute; top: -10px; right: 12px; font-family: Caveat, cursive; font-size: 20px; color: #C23A22; background: #F3EEE4; padding: 0 6px">coup de cœur</span>
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="66" text-anchor="middle" font-family="Young Serif, serif" font-size="32" fill="#1E2A47">M</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Mie en Page</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>la mise en page</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la mie de pain</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #3F6E4A; color: #FFFFFF; border-radius: 99px; padding: 3px 9px">aucune appli trouvée</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="66" text-anchor="middle" font-family="Young Serif, serif" font-size="32" fill="#1E2A47">M</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Marque-Pâte</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>le marque-page, pour garder une recette</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la pâte</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #3F6E4A; color: #FFFFFF; border-radius: 99px; padding: 3px 9px">aucune appli trouvée</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">P</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Pâte à Papier</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>la pâte à papier</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la pâte à tarte</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #3F6E4A; color: #FFFFFF; border-radius: 99px; padding: 3px 9px">aucune appli trouvée</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">G</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Grignotes</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>des notes</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>grignoter</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">C</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Croque-Notes</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>les notes du carnet</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>le croque-monsieur</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">P</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Page Blanquette</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>la page blanche</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la blanquette de veau</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">R</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Recto Vermicelle</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>recto verso</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>les vermicelles</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div></div></div><div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: baseline; gap: 14px"><h2 class="ys" style="font-size: 28px">Deux mots qui se répondent</h2><span style="font-size: 14px">Plus clair, plus classique.</span></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 18px"><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">E</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Encre & Farine</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>l'encre</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la farine</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">C</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Carnet Mijoté</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>le carnet</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>ça mijote</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">T</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Toque & Plume</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>la plume</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la toque</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">S</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 26px; line-height: 1">Sel & Stylo</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>le stylo</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>le sel</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">C</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Cahier Gourmand</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>le cahier</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>gourmand</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div><div class="card" style="position: relative; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 6px"><svg width="52" height="52" viewBox="0 0 108 108" aria-hidden="true"><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.2 32" transform="rotate(-13.4 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, serif" font-size="36" fill="#1E2A47">P</text><circle cx="74.5" cy="33.5" r="4.6" fill="#C23A22"/></g></svg><span class="ys" style="font-size: 22px; line-height: 1">Popote Papier</span></div>
+      <div style="display: grid; grid-template-columns: 78px 1fr; gap: 4px 8px; font-size: 13px; line-height: 1.35">
+        <span class="lbl" style="font-size: 10px; padding-top: 2px">Carnet</span><span>le papier</span>
+        <span class="lbl" style="font-size: 10px; padding-top: 2px; color: #C23A22">Cuisine</span><span>la popote</span>
+      </div>
+      <span style="align-self: flex-start; font-size: 11px; font-weight: 600; background: #E6D9BF; color: #1E2A47; border-radius: 99px; padding: 3px 9px">pas encore cherché</span>
+    </div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1630}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

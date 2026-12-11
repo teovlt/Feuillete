@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TuppaGram, palettes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;family=Work+Sans:wght@400;500;600&amp;family=Caveat:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C23A22}a:hover{color:#8F2A18}
+h1,h2,p{margin:0}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1000px; box-sizing: border-box; padding: 64px; background: #ECE6DA; color: #1E2A47; font-family: 'Work Sans', sans-serif; display: flex; flex-direction: column; gap: 32px">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Carnet × TuppaGram · 2</div>
+    <h1 style="font-family: 'Young Serif', serif; font-size: 48px; font-weight: 400; line-height: 1.05">Palettes : même carnet, six encres</h1>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <sc-for list="{{palettes}}" as="p" hint-placeholder-count="6">
+      <div style="background: {{p.paper}}; color: {{p.ink}}; border: 1.5px solid {{p.ink}}; border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <h2 style="font-family: 'Young Serif', serif; font-size: 22px; font-weight: 400">{{p.name}}</h2>
+          <span style="font-size: 12px; font-weight: 600">{{p.tag}}</span>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <sc-for list="{{p.swatches}}" as="s" hint-placeholder-count="5">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 66px">
+              <div style="width: 40px; height: 40px; border-radius: 20px; background: {{s.hex}}; border: 1.5px solid {{p.ink}}"></div>
+              <div style="font-size: 11px">{{s.hex}}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background: {{p.card}}; border: 1.5px solid {{p.ink}}; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+          <div style="font-family: 'Young Serif', serif; font-size: 19px; line-height: 1.2">Gratin de courge &amp; noisettes</div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <div style="font-size: 12px">35 min · Facile · 2,40 € / pers.</div>
+            <div style="font-family: Caveat, cursive; font-size: 18px; color: {{p.note}}">+ muscade !</div>
+          </div>
+          <button style="margin-top: 4px; height: 38px; border: 0; border-radius: 6px; background: {{p.accent}}; color: {{p.onAccent}}; font-size: 13px; font-weight: 600">Lancer le mode cuisine</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const sw = (a) => a.map((hex) => ({ hex }));
+return {
+palettes: [
+{ name: 'Encre & Tomate', tag: 'proposition d’origine', paper: '#F3EEE4', card: '#FFFDF8', ink: '#1E2A47', accent: '#C23A22', onAccent: '#FFFFFF', note: '#C23A22', swatches: sw(['#F3EEE4', '#1E2A47', '#C23A22', '#3F6E4A', '#E6D9BF']) },
+{ name: 'Sépia & Olive', tag: 'plus rustique', paper: '#F1EADB', card: '#FBF7EE', ink: '#3B2A1E', accent: '#55612A', onAccent: '#F1EADB', note: '#55612A', swatches: sw(['#F1EADB', '#3B2A1E', '#55612A', '#C98A1B', '#E7C9B8']) },
+{ name: 'Noir & Safran', tag: 'plus graphique', paper: '#F6F2EA', card: '#FFFFFF', ink: '#161616', accent: '#A35A00', onAccent: '#FFFFFF', note: '#A35A00', swatches: sw(['#F6F2EA', '#161616', '#A35A00', '#E9B949', '#8C877D']) },
+{ name: 'Bleu de Delft', tag: 'faïence, plus frais', paper: '#FAF7F0', card: '#FFFFFF', ink: '#14213D', accent: '#2347A8', onAccent: '#FFFFFF', note: '#B8322A', swatches: sw(['#FAF7F0', '#14213D', '#2347A8', '#B8322A', '#D8E1F3']) },
+{ name: 'Nuit', tag: 'mode sombre', paper: '#141B2E', card: '#1E2740', ink: '#F3EEE4', accent: '#E8735C', onAccent: '#141B2E', note: '#E8735C', swatches: sw(['#141B2E', '#1E2740', '#F3EEE4', '#E8735C', '#8DBF8F']) },
+{ name: 'Prune & Abricot', tag: 'plus gourmand', paper: '#F5EFE6', card: '#FFFBF5', ink: '#3A1F33', accent: '#B5541C', onAccent: '#FFFFFF', note: '#3A1F33', swatches: sw(['#F5EFE6', '#3A1F33', '#B5541C', '#A8BF7A', '#D9CBE0']) }
+]
+};
+}
+}
+</script>
+</body>
+</html>

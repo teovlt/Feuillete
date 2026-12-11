@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Direction C, bistrot moderne</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FF4A1C}a:hover{color:#FF7A55}
+h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1000px; box-sizing: border-box; padding: 64px; background: #141414; color: #F2EFE8; font-family: Inter, sans-serif; display: flex; gap: 56px">
+
+  <div style="width: 540px; flex-shrink: 0; display: flex; flex-direction: column; gap: 26px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #FF4A1C">Direction C</div>
+      <h1 style="font-family: Anton, sans-serif; font-size: 64px; font-weight: 400; line-height: 1; text-transform: uppercase">Bistrot moderne</h1>
+    </div>
+    <p style="font-size: 16px; line-height: 1.55; color: #D9D5CC">L'ardoise du bistrot du coin, version appli. Contrasté, typographique, assumé. Les plats sont les stars : l'interface s'efface derrière de grandes photos et des titres qui claquent. Sombre par défaut, très premium.</p>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 12px; border: 1px solid #F2EFE8">Audacieux</span>
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 12px; border: 1px solid #F2EFE8">Urbain</span>
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 12px; border: 1px solid #F2EFE8">Gourmand</span>
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 12px; background: #FF4A1C; color: #141414">Premium</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 72px; background: #141414; border: 1px solid #5C5C58"></div><div style="font-size: 12px; font-weight: 600">Charbon</div><div style="font-size: 12px; color: #A8A49B">#141414</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 72px; background: #F2EFE8"></div><div style="font-size: 12px; font-weight: 600">Craie</div><div style="font-size: 12px; color: #A8A49B">#F2EFE8</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 72px; background: #FF4A1C"></div><div style="font-size: 12px; font-weight: 600">Piment</div><div style="font-size: 12px; color: #A8A49B">#FF4A1C</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 72px; background: #F2B705"></div><div style="font-size: 12px; font-weight: 600">Moutarde</div><div style="font-size: 12px; color: #A8A49B">#F2B705</div></div>
+      <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 72px; background: #2A2A28"></div><div style="font-size: 12px; font-weight: 600">Zinc</div><div style="font-size: 12px; color: #A8A49B">#2A2A28</div></div>
+    </div>
+
+    <div style="display: flex; gap: 24px; align-items: flex-end; padding-top: 18px; border-top: 1px solid #3A3A37">
+      <div style="font-family: Anton, sans-serif; font-size: 96px; line-height: 0.9">AA</div>
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 6px">
+        <div style="font-size: 14px"><strong>Anton</strong> · titres en capitales condensées</div>
+        <div style="font-size: 14px"><strong>Inter</strong> · textes, interface</div>
+        <div style="font-size: 14px; color: #A8A49B">Angles droits, filets fins, photo plein cadre</div>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 24px; align-items: center; padding-top: 18px; border-top: 1px solid #3A3A37">
+      <div style="width: 96px; height: 96px; border-radius: 22px; background: #FF4A1C; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <span style="font-family: Anton, sans-serif; font-size: 66px; color: #141414; line-height: 1">G</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-family: Anton, sans-serif; font-size: 64px; line-height: 1; letter-spacing: 0.01em">GRATIN</div>
+        <div style="width: 120px; height: 6px; background: #FF4A1C"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 40px; align-items: flex-start">
+    <div style="width: 340px; height: 720px; box-sizing: border-box; border-radius: 44px; border: 10px solid #2A2A28; background: #141414; overflow: hidden; display: flex; flex-direction: column">
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <div style="height: 360px; background: #3A2A20; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <div aria-hidden="true" style="width: 200px; height: 200px; border-radius: 100px; background: #E8E2D6; display: flex; align-items: center; justify-content: center"><div style="width: 140px; height: 140px; border-radius: 70px; background: #C9762E"></div></div>
+          <div style="position: absolute; left: 16px; top: 18px; font-family: Anton, sans-serif; font-size: 22px">GRATIN</div>
+          <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 16px; background: #141414">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #F2B705">PLAT DU JOUR</div>
+            <div style="font-family: Anton, sans-serif; font-size: 30px; line-height: 1.05; text-transform: uppercase; margin-top: 4px">Gratin de courge &amp; noisettes</div>
+          </div>
+        </div>
+        <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; gap: 14px; font-size: 12px; font-weight: 600; color: #D9D5CC"><span>35 MIN</span><span>FACILE</span><span>2,40 € / PERS.</span></div>
+          <div style="display: flex; gap: 8px">
+            <span style="font-size: 12px; font-weight: 600; padding: 6px 10px; background: #F2EFE8; color: #141414">Rapide</span>
+            <span style="font-size: 12px; font-weight: 600; padding: 6px 10px; border: 1px solid #5C5C58">Pas cher</span>
+            <span style="font-size: 12px; font-weight: 600; padding: 6px 10px; border: 1px solid #5C5C58">Végé</span>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center; padding-top: 12px; border-top: 1px solid #2A2A28">
+            <div aria-hidden="true" style="width: 52px; height: 52px; background: #3F5A2E; flex-shrink: 0"></div>
+            <div><div style="font-family: Anton, sans-serif; font-size: 17px; text-transform: uppercase">Velouté de petits pois</div><div style="font-size: 12px; color: #A8A49B">20 min · Très facile</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-around; padding: 12px 8px 16px; border-top: 1px solid #2A2A28">
+        <button aria-label="Accueil" style="background: none; border: 0; width: 44px; height: 44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF4A1C" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
+        <button aria-label="Rechercher" style="background: none; border: 0; width: 44px; height: 44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2EFE8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+        <button aria-label="Créer" style="background: #FF4A1C; border: 0; width: 44px; height: 44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button aria-label="Carnets" style="background: none; border: 0; width: 44px; height: 44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2EFE8" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+        <button aria-label="Profil" style="background: none; border: 0; width: 44px; height: 44px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2EFE8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+      </div>
+    </div>
+
+    <div style="width: 340px; height: 720px; box-sizing: border-box; border-radius: 44px; border: 10px solid #2A2A28; background: #141414; overflow: hidden; display: flex; flex-direction: column">
+      <div style="height: 200px; background: #3A2A20; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <div aria-hidden="true" style="width: 150px; height: 150px; border-radius: 75px; background: #E8E2D6; display: flex; align-items: center; justify-content: center"><div style="width: 104px; height: 104px; border-radius: 52px; background: #C9762E"></div></div>
+      </div>
+      <div style="padding: 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: Anton, sans-serif; font-size: 28px; line-height: 1.05; text-transform: uppercase">Gratin de courge &amp; noisettes</div>
+        <div style="font-size: 13px; color: #D9D5CC">par <strong style="color: #F2EFE8">@lea.cuisine</strong> · 4,8 / 5 · 96 avis</div>
+        <div style="display: flex; align-items: center; justify-content: space-between; border: 1px solid #5C5C58">
+          <button aria-label="Une personne de moins" style="width: 44px; height: 44px; border: 0; border-right: 1px solid #5C5C58; background: none; color: #F2EFE8; font-size: 20px">−</button>
+          <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.1em">4 PERSONNES</span>
+          <button aria-label="Une personne de plus" style="width: 44px; height: 44px; border: 0; background: #F2EFE8; color: #141414; font-size: 20px">+</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <div style="display: flex; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid #2A2A28"><span>Courge butternut</span><strong style="color: #F2B705">1 kg</strong></div>
+          <div style="display: flex; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid #2A2A28"><span>Crème fraîche</span><strong style="color: #F2B705">20 cl</strong></div>
+          <div style="display: flex; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid #2A2A28"><span>Noisettes</span><strong style="color: #F2B705">60 g</strong></div>
+          <div style="display: flex; justify-content: space-between"><span>Comté râpé</span><strong style="color: #F2B705">80 g</strong></div>
+        </div>
+        <button style="height: 52px; border: 0; background: #FF4A1C; color: #141414; font-family: Anton, sans-serif; font-size: 18px; letter-spacing: 0.04em">LANCER LE MODE CUISINE</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
