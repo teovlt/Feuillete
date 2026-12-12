@@ -155,7 +155,8 @@ export async function writeRecipe(
   db: Db,
   authorId: string,
   input: RecipeDraftInput,
-  opts: { recipeId?: string; status?: "draft" | "published" } = {},
+  /** recipeId : modifier cette recette ; newId : identifiant choisi par l'app pour une création. */
+  opts: { recipeId?: string; newId?: string; status?: "draft" | "published" } = {},
 ): Promise<string> {
   const photoMeta = await assertOwnUploads(db, authorId, [...input.photos, ...input.steps.map((s) => s.photoKey)]);
 
@@ -188,7 +189,13 @@ export async function writeRecipe(
       const status = opts.status ?? "draft";
       [{ id } = { id: "" }] = await tx
         .insert(recipe)
-        .values({ ...values, authorId, status, publishedAt: status === "published" ? new Date() : null })
+        .values({
+          ...values,
+          ...(opts.newId && { id: opts.newId }),
+          authorId,
+          status,
+          publishedAt: status === "published" ? new Date() : null,
+        })
         .returning({ id: recipe.id });
     }
     const recipeId = id!;

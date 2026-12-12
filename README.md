@@ -47,6 +47,10 @@ Documentation interactive (OpenAPI) sur http://localhost:4000/docs en dev, gén�
 l'authentification sous `/api/auth` (Better Auth). Hors `/v1` : `/media/*` (photos), `/r/:id` et `/u/:pseudo` (pages
 de partage avec aperçu), `/compte/supprimer` (exigée par le Play Store), `/.well-known/assetlinks.json`.
 
+Création de recette : `POST /v1/recipes` accepte un `id` (UUID) choisi par l'app, ce qui rend la création idempotente
+(un brouillon renvoyé après une coupure réseau n'est pas dupliqué) ; les erreurs `RECIPE_INCOMPLETE` donnent les champs
+en cause dans `error.details` (`[{ path, message }]`).
+
 Modération : personne ne devient admin tout seul. Pour donner (ou retirer) le rôle :
 
 ```bash
@@ -130,6 +134,13 @@ selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboar
   vibration à la fin et notification locale si l'app est en arrière-plan. Le premier minuteur passe par l'écran de
   permission des notifications. Quitter avec un minuteur en cours ou en cours de recette demande confirmation ; à la
   fin, « Tu l'as faite ? » mène au tampon.
+- **Créer** (`(tabs)/create`, `recipe-editor/new`, `recipe-editor/[id]`) : nouvelle recette en 3 étapes (infos et
+  photos, ingrédients, étapes) puis aperçu. Lignes d'ingrédients en texte libre analysées en direct (quantité, unité,
+  ingrédient), reconnues ou non dans le référentiel, suggestions, groupes (« Pour la pâte »), saisie de plusieurs lignes
+  collées ; étapes à réordonner, minuteurs détectés dans le texte (ajustables) ; photos réduites à 1600 px en WebP puis
+  envoyées avec leur progression. Le brouillon est gardé en continu sur le téléphone (un fichier JSON par compte dans
+  le dossier Documents de l'app, expo-file-system) et synchronisé avec le serveur dès qu'il a un titre ; une recette
+  publiée n'est modifiée en ligne qu'à « Enregistrer ». L'onglet liste mes brouillons et mes dernières recettes.
 - **Conditions et confidentialité** (`legal/[doc]`) : résumés provisoires tirés de la spec, à remplacer par les textes
   complets en phase 8.
 

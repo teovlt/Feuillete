@@ -92,6 +92,13 @@ export const recipeDraftSchema = z
 export type RecipeDraftInput = z.infer<typeof recipeDraftSchema>;
 export type RecipeInput = z.infer<typeof recipeInputSchema>;
 
+/**
+ * Création d'une recette (POST /v1/recipes) : l'app peut choisir l'identifiant. Renvoyer la même création
+ * (réseau coupé avant la réponse, brouillon synchronisé au retour du réseau) ne crée jamais de doublon.
+ */
+export const recipeCreateSchema = recipeDraftSchema.extend({ id: z.uuid().optional() });
+export type RecipeCreateInput = z.infer<typeof recipeCreateSchema>;
+
 export const onboardingSchema = z
   .object({
     diets: z.array(z.enum(DIETS)).max(DIETS.length),
