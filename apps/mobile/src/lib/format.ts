@@ -75,3 +75,20 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
 export function plural(n: number, one: string, many: string): string {
   return `${n.toLocaleString("fr-FR")} ${n > 1 ? many : one}`;
 }
+
+const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+/** Mois de saison en plages : [10, 11, 12, 1, 2] → « oct. à févr. » ; toute l'année → null. */
+export function formatSeason(months: number[]): string | null {
+  const set = new Set(months.filter((m) => m >= 1 && m <= 12));
+  if (set.size === 0 || set.size === 12) return null;
+  // Début d'une plage : un mois présent dont le précédent (en boucle) est absent.
+  const starts = [...set].filter((m) => !set.has(m === 1 ? 12 : m - 1)).sort((a, b) => a - b);
+  return starts
+    .map((start) => {
+      let end = start;
+      while (set.has(end === 12 ? 1 : end + 1) && (end === 12 ? 1 : end + 1) !== start) end = end === 12 ? 1 : end + 1;
+      return start === end ? MONTHS[start - 1] : `${MONTHS[start - 1]} à ${MONTHS[end - 1]}`;
+    })
+    .join(", ");
+}

@@ -233,6 +233,8 @@ export const recipeDetailSchema = recipeCardSchema.extend({
     /** La tache de café : je l'ai faite 5 fois ou plus. Visible par moi seul. */
     coffeeStain: z.boolean(),
     notebookIds: z.array(z.uuid()),
+    /** Mon abonnement à l'auteur (bouton « Suivre » de la fiche) ; « none » pour ma propre recette. */
+    followingAuthor: relationshipSchema.shape.following,
   }),
   shareUrl: url,
   createdAt: date,
@@ -348,6 +350,8 @@ export const commentInputSchema = z
   })
   .strict();
 
+export type CommentInput = z.input<typeof commentInputSchema>;
+
 export const commentEditSchema = z.object({ body: z.string().trim().min(1).max(LIMITS.commentMax) }).strict();
 
 const commentBase = z.object({
@@ -453,6 +457,8 @@ export const reportInputSchema = z
     details: z.string().trim().max(500).nullable().default(null),
   })
   .strict();
+
+export type ReportInput = z.input<typeof reportInputSchema>;
 
 export const adminReportSchema = z.object({
   targetType: z.enum(REPORT_TARGETS),

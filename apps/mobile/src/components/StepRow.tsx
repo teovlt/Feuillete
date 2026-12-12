@@ -138,11 +138,33 @@ type StepRowProps = {
   total: number;
   /** Liste de la fiche recette, ou grand texte du mode cuisine. */
   variant?: "list" | "cooking";
+  /**
+   * Fiche recette : la durée seule (« 12 min »), sans bouton. Les minuteurs qui sonnent, avec la notification
+   * de fin, sont ceux du mode cuisine.
+   */
+  staticTimer?: boolean;
   onTimerDone?: () => void;
 };
 
+/** Durée d'un minuteur d'étape, affichée sans bouton (liste des étapes de la fiche). */
+export function TimerBadge({ seconds }: { seconds: number }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`Minuteur de ${spokenTimer(seconds)}`}
+      className="min-h-8 flex-row items-center gap-1.5 self-start rounded-full border-[1.5px] border-ink bg-card px-3"
+    >
+      <Icon name="clock" size={14} color={colors.ink} />
+      <Text variant="bodySmall" className="font-semibold tabular-nums">
+        {formatTimer(seconds)}
+      </Text>
+    </View>
+  );
+}
+
 /** Étape de recette, avec son minuteur s'il y en a un. */
-export function StepRow({ step, index, total, variant = "list", onTimerDone }: StepRowProps) {
+export function StepRow({ step, index, total, variant = "list", staticTimer, onTimerDone }: StepRowProps) {
   if (variant === "cooking") {
     return (
       <View className="gap-5">
@@ -167,7 +189,13 @@ export function StepRow({ step, index, total, variant = "list", onTimerDone }: S
       </View>
       <View className="flex-1 gap-2">
         <Text>{step.text}</Text>
-        {step.timerSeconds ? <StepTimer seconds={step.timerSeconds} size="compact" onDone={onTimerDone} /> : null}
+        {step.timerSeconds ? (
+          staticTimer ? (
+            <TimerBadge seconds={step.timerSeconds} />
+          ) : (
+            <StepTimer seconds={step.timerSeconds} size="compact" onDone={onTimerDone} />
+          )
+        ) : null}
       </View>
     </View>
   );

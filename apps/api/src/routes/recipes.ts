@@ -36,7 +36,7 @@ import { HttpError } from "../lib/errors";
 import { decodeCursor, iso, isOffsetCursor, paginate } from "../lib/pagination";
 import { forbidden, listedRecipe, notFound, requireVisibleRecipe, visibleRecipe } from "../services/access";
 import { cardFields, currentMonth, selectCards, toCard, writeRecipe } from "../services/recipes";
-import { isAdmin, type RouteOptions, viewerId } from "./_shared";
+import { followingStatus, isAdmin, type RouteOptions, viewerId } from "./_shared";
 
 const monthQuery = z.object({
   month: z.coerce.number().int().min(1).max(12).optional(),
@@ -74,8 +74,9 @@ export const recipeRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, { d
         .where(eq(recipeIngredient.recipeId, id))
         .orderBy(asc(recipeIngredient.position)),
       db.select().from(recipeStep).where(eq(recipeStep.recipeId, id)).orderBy(asc(recipeStep.position)),
-      db.execute<{ saved: boolean; n: number; last_rating: number | null }>(sql`
+      db.execute<{ saved: boolean; n: number; last_rating: number | null; following: "none" | "pending" | "accepted" }>(sql`
         select exists (select 1 from saved_recipe sr where sr.user_id = ${me} and sr.recipe_id = ${id}) as saved,
+          ${followingStatus(me, row.authorId)} as following,
           (select count(*)::int from stamp s where s.user_id = ${me} and s.recipe_id = ${id}) as n,
           (select s.rating from stamp s where s.user_id = ${me} and s.recipe_id = ${id} and s.rating is not null order by s.created_at desc limit 1) as last_rating
       `),
@@ -85,7 +86,7 @@ export const recipeRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, { d
         .innerJoin(notebook, eq(notebook.id, notebookRecipe.notebookId))
         .where(and(eq(notebook.ownerId, me), eq(notebookRecipe.recipeId, id))),
     ]);
-    const v = viewer[0] ?? { saved: false, n: 0, last_rating: null };
+    const v = viewer[0] ?? { saved: false, n: 0, last_rating: null, following: "none" as const };
 
     return {
       ...toCard(row, env),
@@ -122,6 +123,7 @@ export const recipeRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, { d
         lastRating: v.last_rating,
         coffeeStain: v.n >= 5,
         notebookIds: notebooks.map((n) => n.id),
+        followingAuthor: v.following,
       },
       shareUrl: `${shareBase(env)}/r/${row.id}`,
       createdAt: iso(row.createdAt),

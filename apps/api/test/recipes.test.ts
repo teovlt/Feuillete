@@ -210,6 +210,37 @@ describe("recettes", () => {
       expect((await call(app, malik, "GET", `/v1/recipes/${first.id}`)).body.viewer.saved).toBe(true);
     });
   });
+
+  describe("fiche : mon état", () => {
+    it("dit si je suis l'auteur (abonnement en attente, accepté, ou ma propre recette)", async () => {
+      const id = await publishRecipe(app, lea);
+      const followingAuthor = async (who: TestUser) => (await call(app, who, "GET", `/v1/recipes/${id}`)).body.viewer.followingAuthor;
+
+      expect(await followingAuthor(malik)).toBe("none");
+      expect(await followingAuthor(lea)).toBe("none");
+
+      await call(app, lea, "PATCH", "/v1/me", { isPrivate: true });
+      const camille = await signUp(app, newUser("camille"));
+      await call(app, malik, "POST", `/v1/users/${lea.username}/follow`);
+      await call(app, camille, "POST", `/v1/users/${lea.username}/follow`);
+      await call(app, lea, "POST", `/v1/me/follow-requests/${malik.id}/accept`);
+      expect(await followingAuthor(malik)).toBe("accepted");
+      // Compte privé, demande en attente : la fiche reste invisible pour Camille (rien ne fuit).
+      expect((await call(app, camille, "GET", `/v1/recipes/${id}`)).status).toBe(404);
+    });
+
+    it("compte « fait n fois » et la tache de café à partir de 5 tampons", async () => {
+      const id = await publishRecipe(app, lea);
+      for (let i = 1; i <= 5; i++) {
+        const res = await call(app, malik, "POST", `/v1/recipes/${id}/stamps`, { rating: i, notifyAuthor: false });
+        expect(res.status).toBe(201);
+        expect(res.body.stampCount).toBe(i);
+        expect(res.body.coffeeStain).toBe(i >= 5);
+      }
+      const { viewer } = (await call(app, malik, "GET", `/v1/recipes/${id}`)).body;
+      expect(viewer).toMatchObject({ stampCount: 5, lastRating: 5, coffeeStain: true });
+    });
+  });
 });
 
 describe("saison d'une recette", () => {

@@ -81,8 +81,12 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         {/* Dans mon frigo (depuis l'accueil et la recherche). */}
         <Stack.Screen name="fridge" options={{ animation: "slide_from_right" }} />
-        {/* Fiche recette : provisoire jusqu'au lot 3. */}
-        <Stack.Screen name="recipe/[id]" options={{ animation: "slide_from_right" }} />
+        {/* Fiche recette, commentaires, mode cuisine et « Je l'ai fait » (lot 3). */}
+        <Stack.Screen name="recipe/[id]/index" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="recipe/[id]/comments" options={{ animation: "slide_from_right" }} />
+        {/* Mode cuisine : pas de retour par balayage (il se confond avec le changement d'étape), sortie confirmée. */}
+        <Stack.Screen name="recipe/[id]/cook" options={{ animation: "fade", gestureEnabled: false }} />
+        <Stack.Screen name="recipe/[id]/stamp" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
       </Stack.Protected>
       {/* Pseudo (après Google), régimes, envies, amis à suivre. */}
       <Stack.Protected guard={signedIn && !onboarded}>

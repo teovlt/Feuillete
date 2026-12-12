@@ -6,7 +6,9 @@ import { ToastProvider } from "@/components/Toast";
 
 /** Rendu d'un écran avec ses fournisseurs : requêtes (sans nouvel essai) et toasts. */
 export function renderScreen(ui: ReactElement) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
+  });
   return render(
     <QueryClientProvider client={queryClient}>
       <ToastProvider>{ui}</ToastProvider>

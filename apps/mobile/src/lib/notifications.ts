@@ -74,3 +74,40 @@ export async function registerPushToken(): Promise<void> {
     // Pas de réseau ou service push indisponible : on réessaiera au prochain lancement.
   }
 }
+
+/**
+ * Notification locale de fin de minuteur (mode cuisine), programmée auprès du système : elle arrive même app
+ * en arrière-plan ou fermée. Aucun gestionnaire de notifications n'est défini dans l'app : app ouverte, elle ne
+ * s'affiche pas, et c'est l'écran du mode cuisine qui prévient (vibration et « C'est prêt ! »).
+ * Sans permission (ou sur le web), on ne programme rien et on renvoie null.
+ */
+export async function scheduleTimerNotification({
+  seconds,
+  title,
+  body,
+}: {
+  seconds: number;
+  title: string;
+  body: string;
+}): Promise<string | null> {
+  if (Platform.OS === "web" || seconds < 1) return null;
+  try {
+    if ((await notificationPermission()) !== "granted") return null;
+    await ensureChannels();
+    return await Notifications.scheduleNotificationAsync({
+      content: { title, body, sound: true, data: { kind: "timer" } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: Math.round(seconds), channelId: "timers" },
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function cancelTimerNotification(id: string | null | undefined): Promise<void> {
+  if (!id) return;
+  try {
+    await Notifications.cancelScheduledNotificationAsync(id);
+  } catch {
+    // Déjà partie ou déjà annulée.
+  }
+}

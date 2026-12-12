@@ -1,4 +1,6 @@
 import {
+  type CommentInput,
+  commentSchema,
   feedItemSchema,
   followResultSchema,
   forYouSchema,
@@ -6,6 +8,7 @@ import {
   healthSchema,
   ingredientSuggestionSchema,
   meSchema,
+  notebookSchema,
   okSchema,
   type OnboardingInput,
   page,
@@ -15,6 +18,11 @@ import {
   recipeCardSchema,
   recipeDetailSchema,
   type RecipeSearchQuery,
+  type ReportInput,
+  shoppingListSchema,
+  type StampInput,
+  stampResultSchema,
+  stampSchema,
 } from "@feuillete/shared";
 import { Platform } from "react-native";
 import { z } from "zod";
@@ -27,12 +35,24 @@ export class ApiError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    /** Détail d'une erreur de validation (VALIDATION_ERROR) : les champs refusés par le serveur. */
+    public readonly details?: unknown,
   ) {
     super(message);
   }
 }
 
-type Method = "GET" | "POST" | "PATCH" | "DELETE";
+/**
+ * Message du serveur pour un champ précis (erreur de validation de Fastify : `instancePath` « /comment »),
+ * pour l'afficher sous ce champ plutôt qu'en haut de l'écran.
+ */
+export function serverFieldError(error: unknown, field: string): string | undefined {
+  if (!(error instanceof ApiError) || !Array.isArray(error.details)) return undefined;
+  const issue = (error.details as { instancePath?: string; message?: string }[]).find((d) => d.instancePath === `/${field}`);
+  return issue ? (issue.message ?? error.message) : undefined;
+}
+
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** Appelle l'API avec la session courante et valide la réponse avec le schéma partagé. */
 export async function apiRequest<S extends z.ZodType>(method: Method, path: string, schema: S, body?: unknown): Promise<z.infer<S>> {
@@ -55,8 +75,8 @@ export async function apiRequest<S extends z.ZodType>(method: Method, path: stri
   }
   const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    const err = (json as { error?: { code?: string; message?: string } } | null)?.error;
-    throw new ApiError(res.status, err?.code ?? "HTTP_ERROR", err?.message ?? `Erreur ${res.status}`);
+    const err = (json as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error;
+    throw new ApiError(res.status, err?.code ?? "HTTP_ERROR", err?.message ?? `Erreur ${res.status}`, err?.details);
   }
   return schema.parse(json);
 }
@@ -95,6 +115,8 @@ export function toQueryString(params: Record<string, QueryValue>): string {
 const peopleSchema = z.object({ items: z.array(personSchema) });
 const recipePageSchema = page(recipeCardSchema);
 const ingredientsSchema = z.object({ items: z.array(ingredientSuggestionSchema) });
+const notebooksSchema = z.object({ items: z.array(notebookSchema) });
+const id = (value: string) => encodeURIComponent(value);
 
 type PageParams = { cursor?: string; limit?: number };
 
@@ -117,5 +139,25 @@ export const api = {
     apiGet(`/v1/recipes/search${toQueryString(query as Record<string, QueryValue>)}`, recipePageSchema),
   fridge: (have: string[]) => apiRequest("POST", "/v1/recipes/fridge", fridgeResultSchema, { have }),
   ingredients: (q: string) => apiGet(`/v1/ingredients${toQueryString({ q, limit: 6 })}`, ingredientsSchema),
-  recipe: (id: string) => apiGet(`/v1/recipes/${encodeURIComponent(id)}`, recipeDetailSchema),
+
+  // Fiche recette et mode cuisine (phase 6, lot 3)
+  recipe: (recipeId: string) => apiGet(`/v1/recipes/${id(recipeId)}`, recipeDetailSchema),
+  saveRecipe: (recipeId: string) => apiRequest("PUT", `/v1/recipes/${id(recipeId)}/save`, okSchema),
+  unsaveRecipe: (recipeId: string) => apiRequest("DELETE", `/v1/recipes/${id(recipeId)}/save`, okSchema),
+  stamp: (recipeId: string, input: StampInput) => apiRequest("POST", `/v1/recipes/${id(recipeId)}/stamps`, stampResultSchema, input),
+  recipeStamps: (recipeId: string, { cursor, limit = 3 }: PageParams = {}) =>
+    apiGet(`/v1/recipes/${id(recipeId)}/stamps${toQueryString({ cursor, limit })}`, page(stampSchema)),
+  comments: (recipeId: string, { cursor, limit = 20 }: PageParams = {}) =>
+    apiGet(`/v1/recipes/${id(recipeId)}/comments${toQueryString({ cursor, limit })}`, page(commentSchema)),
+  addComment: (recipeId: string, input: CommentInput) => apiRequest("POST", `/v1/recipes/${id(recipeId)}/comments`, commentSchema, input),
+  deleteComment: (commentId: string) => apiRequest("DELETE", `/v1/comments/${id(commentId)}`, okSchema),
+  notebooks: () => apiGet("/v1/me/notebooks", notebooksSchema),
+  createNotebook: (name: string) => apiRequest("POST", "/v1/me/notebooks", notebookSchema, { name }),
+  addToNotebook: (notebookId: string, recipeId: string) =>
+    apiRequest("PUT", `/v1/notebooks/${id(notebookId)}/recipes/${id(recipeId)}`, okSchema),
+  removeFromNotebook: (notebookId: string, recipeId: string) =>
+    apiRequest("DELETE", `/v1/notebooks/${id(notebookId)}/recipes/${id(recipeId)}`, okSchema),
+  addRecipeToShopping: (input: { recipeId: string; servings: number; ingredientIds?: string[] }) =>
+    apiRequest("POST", "/v1/shopping/recipes", shoppingListSchema, input),
+  report: (input: ReportInput) => apiRequest("POST", "/v1/reports", okSchema, input),
 };
