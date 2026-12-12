@@ -567,6 +567,17 @@ function ListsSection() {
         {notifications.map((n) => (
           <NotificationRow key={n.id} notification={n} now={fixtureNow} onPress={() => undefined} />
         ))}
+        {notifications[0] ? (
+          <NotificationRow
+            notification={{
+              ...notifications[0],
+              text: "Léa Martin, Malik Tazi et Hugo Bernard ont tamponné ta recette Gratin de poireaux",
+            }}
+            actors={[lea, malik, hugo]}
+            now={fixtureNow}
+            onPress={() => undefined}
+          />
+        ) : null}
       </View>
       <Sub>Personnes à suivre</Sub>
       <View>

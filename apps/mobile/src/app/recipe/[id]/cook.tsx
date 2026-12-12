@@ -19,6 +19,7 @@ import { ingredientsForStep, parseServings, scaleIngredients } from "@/features/
 import { goBack, RecipeLoadError } from "@/features/recipe/parts";
 import { useRecipe } from "@/features/recipe/queries";
 import { type CookingTimer, useCookingTimers } from "@/features/recipe/timers";
+import { useMe } from "@/lib/me";
 import { shouldExplainNotifications } from "@/lib/notifications";
 import { texture } from "@/theme";
 
@@ -81,7 +82,14 @@ function Cooking({ recipe, servings }: { recipe: NonNullable<ReturnType<typeof u
     },
     [toast],
   );
-  const timers = useCookingTimers({ recipeTitle: recipe.title, onStart, onDone });
+  // Réglage « Minuteurs » coupé : pas de notification de fin (l'écran prévient quand même, app ouverte).
+  const me = useMe();
+  const timers = useCookingTimers({
+    recipeTitle: recipe.title,
+    onStart,
+    onDone,
+    notify: me.data?.preferences.notificationPrefs.timer !== false,
+  });
 
   // Retour de l'écran d'explication : si la permission vient d'être donnée, on programme les notifications.
   const reschedule = useRef(timers.rescheduleRunning);

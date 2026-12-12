@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
 import { router } from "expo-router";
+import { Linking } from "react-native";
 
 import EditProfile from "@/app/profile/edit";
 import DeleteAccount from "@/app/settings/delete-account";
@@ -10,6 +11,7 @@ import ChangePassword from "@/app/settings/password";
 import Tastes from "@/app/settings/tastes";
 import { changePassword, deleteAccount, hasPassword } from "@/features/settings/account";
 import { ApiError, api } from "@/lib/api";
+import { notificationPermission } from "@/lib/notifications";
 import { signOut } from "@/lib/auth-client";
 import { renderScreen } from "@/test/render";
 import { me } from "@/test/profile";
@@ -18,7 +20,11 @@ import { ThemePreferenceProvider } from "@/theme";
 jest.mock("expo-router", () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: jest.fn(() => ({})),
+  // Comme à l'écran : le rappel tourne au montage (l'écran prend le focus).
+  useFocusEffect: (callback: () => void) =>
+    (jest.requireActual("react") as { useEffect: (effect: () => void, deps: unknown[]) => void }).useEffect(callback, [callback]),
 }));
+jest.mock("@/lib/notifications", () => ({ notificationPermission: jest.fn(async () => "granted") }));
 jest.mock("@/lib/auth-client", () => ({
   ...jest.requireActual("@/lib/auth-errors"),
   useSession: () => ({ data: { user: { id: "u1" } } }),
@@ -38,6 +44,7 @@ const mockAccount = { changePassword, deleteAccount, hasPassword } as unknown as
   jest.Mock
 >;
 const mockSignOut = signOut as unknown as jest.Mock;
+const mockPermission = notificationPermission as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -51,6 +58,7 @@ beforeEach(() => {
     preferences: { ...me().preferences, ...patch },
   }));
   mockAccount.hasPassword.mockResolvedValue(true);
+  mockPermission.mockResolvedValue("granted");
 });
 
 describe("Réglages", () => {
@@ -84,6 +92,26 @@ describe("Réglages", () => {
     expect(screen.getByRole("switch", { name: "Suggestion du soir" }).props.accessibilityState).toMatchObject({ checked: false });
     await fireEvent.press(follows);
     expect(mockApi.updatePreferences).toHaveBeenCalledWith({ notificationPrefs: { follow: false, follow_request: false } });
+  });
+
+  it("notifications pas encore demandées sur ce téléphone : l'écran d'explication puis la demande", async () => {
+    mockPermission.mockResolvedValue("undetermined");
+    await renderScreen(<Settings />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Activer sur ce téléphone" }));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/notifications-permission", params: { reason: "settings" } });
+  });
+
+  it("notifications refusées par le téléphone : ouvre ses réglages", async () => {
+    const openSettings = jest.spyOn(Linking, "openSettings").mockResolvedValue(undefined);
+    mockPermission.mockResolvedValue("denied");
+    await renderScreen(<Settings />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Coupées sur ce téléphone, Réglages du téléphone" }));
+    expect(openSettings).toHaveBeenCalled();
+  });
+
+  it("notifications autorisées par le téléphone : simple rappel", async () => {
+    await renderScreen(<Settings />);
+    expect(await screen.findByText("Activées")).toBeOnTheScreen();
   });
 
   it("le carnet de nuit se règle et reste sur le téléphone", async () => {

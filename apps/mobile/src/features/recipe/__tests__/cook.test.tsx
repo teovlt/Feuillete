@@ -1,10 +1,12 @@
-import { act, fireEvent, screen } from "@testing-library/react-native";
+import { DEFAULT_NOTIFICATION_PREFS } from "@feuillete/shared";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import CookingMode from "@/app/recipe/[id]/cook";
 import { api } from "@/lib/api";
 import { cancelTimerNotification, scheduleTimerNotification, shouldExplainNotifications } from "@/lib/notifications";
 import { renderScreen } from "@/test/render";
+import { me } from "@/test/discover";
 import { RECIPE_ID, recipeDetail } from "@/test/recipe";
 
 const mockPreventRemove = jest.fn();
@@ -31,10 +33,10 @@ jest.mock("@/lib/notifications", () => ({
 }));
 jest.mock("@/lib/api", () => {
   const actual = jest.requireActual("@/lib/api");
-  return { ...actual, api: { recipe: jest.fn() } };
+  return { ...actual, api: { recipe: jest.fn(), me: jest.fn() } };
 });
 
-const mockApi = api as unknown as Record<"recipe", jest.Mock>;
+const mockApi = api as unknown as Record<"recipe" | "me", jest.Mock>;
 const mockRouter = router as unknown as Record<"push" | "replace" | "back", jest.Mock>;
 const mockSchedule = scheduleTimerNotification as jest.Mock;
 const mockCancel = cancelTimerNotification as jest.Mock;
@@ -52,6 +54,7 @@ async function advance(ms: number) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockApi.recipe.mockResolvedValue(recipeDetail());
+  mockApi.me.mockResolvedValue(me());
   mockExplain.mockResolvedValue(false);
   mockSchedule.mockResolvedValue("notif-1");
 });
@@ -123,6 +126,17 @@ describe("Mode cuisine · navigation", () => {
 });
 
 describe("Mode cuisine · minuteurs", () => {
+  it("réglage « Minuteurs » coupé : le minuteur tourne, sans notification de fin programmée", async () => {
+    mockApi.me.mockResolvedValue(me({ notificationPrefs: { ...DEFAULT_NOTIFICATION_PREFS, timer: false } }));
+    await renderScreen(<CookingMode />);
+    await screen.findByRole("header", { name: "Étape 1 sur 3" });
+    await waitFor(() => expect(mockApi.me).toHaveBeenCalled());
+    await act(async () => undefined);
+    await fireEvent.press(screen.getByRole("button", { name: "Lancer le minuteur" }));
+    expect(screen.getByRole("button", { name: "Pause le minuteur" })).toBeOnTheScreen();
+    expect(mockSchedule).not.toHaveBeenCalled();
+  });
+
   it("lance, décompte, met en pause et reprend, avec la notification de fin programmée puis annulée", async () => {
     jest.useFakeTimers({ now: new Date("2026-12-12T18:00:00Z") });
     await renderScreen(<CookingMode />);

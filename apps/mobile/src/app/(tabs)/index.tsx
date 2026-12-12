@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { FlatList, View } from "react-native";
 
 import { Avatar } from "@/components/Avatar";
+import { IconButton } from "@/components/Button";
 import { Tag } from "@/components/Chip";
 import { EmptyState } from "@/components/EmptyState";
 import { FeedCard } from "@/components/FeedCard";
@@ -26,6 +27,7 @@ import {
   useRefreshControl,
 } from "@/features/discover/parts";
 import { flatPages, useForYou, useFriendsFeed, usePullToRefresh, useRecipeSearch } from "@/features/discover/queries";
+import { useUnreadCount } from "@/features/notifications/queries";
 import { openProfile } from "@/features/profile/parts";
 import { DevCatalogueLink } from "@/dev/DevCatalogueLink";
 import { useMe } from "@/lib/me";
@@ -45,7 +47,7 @@ export default function Home() {
       section="decouvrir"
       header={
         <View className="gap-2 pb-2">
-          <BrandBar />
+          <BrandBar right={<NotificationsBell />} />
           <SegmentedControl<HomeTab>
             label="Accueil"
             value={tab}
@@ -61,6 +63,12 @@ export default function Home() {
       {tab === "foryou" ? <ForYouFeed /> : <FriendsFeed />}
     </Screen>
   );
+}
+
+/** La cloche de l'accueil (docs/SPEC.md §5 : les notifications vivent dans l'onglet Accueil), avec la pastille des non lues. */
+function NotificationsBell() {
+  const unread = useUnreadCount();
+  return <IconButton icon="bell" label="Notifications" badge={unread.data?.count ?? 0} onPress={() => router.push("/notifications")} />;
 }
 
 /* ───────── Pour toi ───────── */

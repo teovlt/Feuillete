@@ -12,6 +12,7 @@ import { Text } from "@/components/Text";
 import { useToast } from "@/components/Toast";
 import { TopBar } from "@/components/TopBar";
 import { ListSkeleton } from "@/features/discover/parts";
+import { PhonePermissionRow } from "@/features/notifications/parts";
 import { plural } from "@/features/profile/parts";
 import { useUpdatePreferences, useUpdateProfile } from "@/features/profile/queries";
 import { goBack } from "@/features/recipe/parts";
@@ -137,6 +138,7 @@ function SettingsContent({ me }: { me: Me }) {
       </SettingsSection>
 
       <SettingsSection title="Notifications" footnote="Les notifications sont sobres : tu choisis ce qui mérite de te déranger.">
+        <PhonePermissionRow />
         {NOTIFICATION_SETTINGS.map((n, i) => {
           const value = n.types.every((t) => prefs[t]);
           return (

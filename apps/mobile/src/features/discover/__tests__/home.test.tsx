@@ -18,11 +18,11 @@ jest.mock("@/lib/api", () => {
   const actual = jest.requireActual("@/lib/api");
   return {
     ...actual,
-    api: { me: jest.fn(), forYou: jest.fn(), friendsFeed: jest.fn(), searchRecipes: jest.fn() },
+    api: { me: jest.fn(), forYou: jest.fn(), friendsFeed: jest.fn(), searchRecipes: jest.fn(), unreadCount: jest.fn() },
   };
 });
 
-const mockApi = api as unknown as Record<"me" | "forYou" | "friendsFeed" | "searchRecipes", jest.Mock>;
+const mockApi = api as unknown as Record<"me" | "forYou" | "friendsFeed" | "searchRecipes" | "unreadCount", jest.Mock>;
 const mockRouter = router as unknown as Record<"push" | "navigate", jest.Mock>;
 
 const forYou = {
@@ -39,6 +39,24 @@ beforeEach(() => {
   mockApi.forYou.mockResolvedValue(forYou);
   mockApi.searchRecipes.mockResolvedValue({ items: [], nextCursor: null });
   mockApi.friendsFeed.mockResolvedValue({ items: [], nextCursor: null });
+  mockApi.unreadCount.mockResolvedValue({ count: 0 });
+});
+
+describe("Accueil · cloche des notifications", () => {
+  it("montre le nombre de notifications non lues et ouvre la liste", async () => {
+    mockApi.unreadCount.mockResolvedValue({ count: 3 });
+    await renderScreen(<Home />);
+    const bell = await screen.findByRole("button", { name: "Notifications, 3 nouvelles" });
+    expect(screen.getByText("3")).toBeOnTheScreen();
+    await fireEvent.press(bell);
+    expect(mockRouter.push).toHaveBeenCalledWith("/notifications");
+  });
+
+  it("sans notification non lue, pas de pastille", async () => {
+    await renderScreen(<Home />);
+    await screen.findByText("Gratin du soir");
+    expect(screen.getByRole("button", { name: "Notifications" })).toBeOnTheScreen();
+  });
 });
 
 describe("Accueil · Pour toi", () => {

@@ -9,11 +9,12 @@ import { Text } from "@/components/Text";
 import { markNotificationsExplained, requestNotifications } from "@/lib/notifications";
 import { useTheme } from "@/theme";
 
-type Reason = "timer" | "stamp";
+type Reason = "timer" | "stamp" | "settings";
 
 const INTRO: Record<Reason, { note: string; title: string }> = {
   timer: { note: "ton minuteur est lancé", title: "On te prévient quand c'est prêt ?" },
   stamp: { note: "quelqu'un a fait ta recette", title: "Tu veux le savoir tout de suite ?" },
+  settings: { note: "c'est toi qui choisis", title: "Activer les notifications ?" },
 };
 
 const REASONS: { icon: IconName; text: string }[] = [
@@ -24,7 +25,8 @@ const REASONS: { icon: IconName; text: string }[] = [
 
 /**
  * Explication avant la demande de permission (docs/SPEC.md P1, principe « rien n'est demandé sans
- * explication ») : présentée une seule fois, au premier minuteur ou au premier tampon reçu.
+ * explication ») : présentée une seule fois, au premier minuteur ou au premier tampon reçu, et à la demande
+ * depuis les réglages.
  */
 export default function NotificationsPermission() {
   const { reason = "timer" } = useLocalSearchParams<{ reason?: Reason }>();

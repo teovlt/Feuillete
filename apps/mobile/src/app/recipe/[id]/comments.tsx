@@ -32,16 +32,22 @@ function CommentItem({
   onReply,
   onDelete,
   onReport,
+  highlighted,
 }: {
   comment: Comment | Reply;
   isReply?: boolean;
+  /** Le commentaire ouvert depuis une notification : sur fond carte, marqué « nouveau ». */
+  highlighted?: boolean;
   mine: boolean;
   onReply?: () => void;
   onDelete: () => void;
   onReport: () => void;
 }) {
   return (
-    <View className={`flex-row gap-3 py-2 ${isReply ? "pl-11" : ""}`}>
+    <View
+      testID={highlighted ? "comment-highlighted" : undefined}
+      className={`flex-row gap-3 py-2 ${isReply ? "pl-11" : ""} ${highlighted ? "rounded-card bg-card pr-2" : ""}`}
+    >
       <Avatar user={comment.author} size={isReply ? 28 : 36} />
       <View className="flex-1 gap-0.5">
         <View className="flex-row flex-wrap items-center gap-x-2">
@@ -52,6 +58,11 @@ function CommentItem({
             {relativeTime(comment.createdAt)}
             {comment.edited ? " · modifié" : ""}
           </Text>
+          {highlighted ? (
+            <Text variant="caption" tone="tomato" className="font-semibold">
+              nouveau
+            </Text>
+          ) : null}
         </View>
         <Text>{comment.body}</Text>
         <View className="flex-row gap-4">
@@ -102,7 +113,8 @@ function CommentItem({
  * l'auteur de la recette, signalement des autres. La visibilité est vérifiée par le serveur.
  */
 export default function CommentsScreen() {
-  const { id = "" } = useLocalSearchParams<{ id: string }>();
+  // `commentId` : ouvert depuis une notification de commentaire ou de réponse (lot 7).
+  const { id = "", commentId } = useLocalSearchParams<{ id: string; commentId?: string }>();
   const { data: session } = useSession();
   const me = session?.user.id;
   const recipe = useRecipe(id);
@@ -208,6 +220,7 @@ export default function CommentsScreen() {
               <View className="border-b-[1.5px] border-dashed border-grid">
                 <CommentItem
                   comment={item}
+                  highlighted={item.id === commentId}
                   mine={item.author.id === me}
                   onReply={() => {
                     setReplyTo(item);
@@ -221,6 +234,7 @@ export default function CommentsScreen() {
                     key={r.id}
                     comment={r}
                     isReply
+                    highlighted={r.id === commentId}
                     mine={r.author.id === me}
                     onReply={() => {
                       setReplyTo(item);

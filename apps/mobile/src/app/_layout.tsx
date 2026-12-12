@@ -1,7 +1,7 @@
 import "@/theme/global.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -11,6 +11,7 @@ import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
 import { ToastProvider } from "@/components/Toast";
+import { useFirstStampPrompt, usePushNotifications } from "@/features/notifications/push";
 import { signOut, useSession } from "@/lib/auth-client";
 import { isOnboarded, useMe } from "@/lib/me";
 import { registerPushToken } from "@/lib/notifications";
@@ -65,6 +66,13 @@ function RootNavigator() {
     if (signedIn && onboarded) void registerPushToken();
   }, [signedIn, onboarded]);
 
+  // Notifications (lot 7) : toucher un push ouvre le bon écran ; au premier tampon reçu, sur les onglets,
+  // l'écran d'explication propose d'activer les notifications.
+  const inApp = ready && signedIn && onboarded;
+  const segments = useSegments();
+  usePushNotifications(inApp);
+  useFirstStampPrompt(inApp && segments[0] === "(tabs)");
+
   if (!ready) return null;
 
   if (signedIn && me.isError && !me.data) {
@@ -105,6 +113,8 @@ function RootNavigator() {
         <Stack.Screen name="notebook/[id]" options={{ animation: "slide_from_right" }} />
         <Stack.Screen name="profile/edit" options={{ animation: "slide_from_bottom" }} />
         <Stack.Screen name="settings" />
+        {/* Notifications (lot 7), depuis la cloche de l'accueil ou un push regroupé. */}
+        <Stack.Screen name="notifications" options={{ animation: "slide_from_right" }} />
       </Stack.Protected>
       {/* Pseudo (après Google), régimes, envies, amis à suivre. */}
       <Stack.Protected guard={signedIn && !onboarded}>

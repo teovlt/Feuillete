@@ -1,14 +1,15 @@
-import { type AppNotification, formatAmount, type RecipeDetail } from "@feuillete/shared";
+import { type AppNotification, formatAmount, type NotificationType, type RecipeDetail, type UserSummary } from "@feuillete/shared";
 import { type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { relativeTime } from "@/lib/format";
 import { useTheme } from "@/theme";
 
-import { Avatar } from "./Avatar";
+import { Avatar, AvatarGroup } from "./Avatar";
 import { UnreadDot } from "./Chip";
 import { Icon, type IconName } from "./Icon";
 import { Mark } from "./Mark";
+import { RecipePhoto } from "./Photo";
 import { Text } from "./Text";
 
 export type RecipeIngredient = RecipeDetail["ingredients"][number];
@@ -76,9 +77,38 @@ export function ListRow({ label, icon, value, right, onPress, danger, last }: Li
   );
 }
 
-/** Notification de la liste : avatar de l'auteur (ou le tampon pour l'app), texte, date, pastille non lue. */
-export function NotificationRow({ notification, onPress, now }: { notification: AppNotification; onPress?: () => void; now?: Date }) {
+type NotificationLike = Pick<AppNotification, "type" | "actor" | "recipe" | "text" | "read" | "createdAt">;
+
+/** Petit signe du type sur l'avatar : tampon, abonné, commentaire… (lisible sans la couleur). */
+const NOTIFICATION_ICONS: Record<NotificationType, IconName> = {
+  stamp: "check",
+  follow: "user",
+  follow_request: "lock",
+  comment: "chat",
+  reply: "chat",
+  timer: "clock",
+  evening_suggestion: "flame",
+};
+
+/**
+ * Notification de la liste : avatar de l'auteur (ou le tampon pour l'app) avec le signe du type, texte, date,
+ * pastille non lue et vignette de la recette. Regroupée (`actors` : plusieurs personnes), les avatars se
+ * chevauchent.
+ */
+export function NotificationRow({
+  notification,
+  actors,
+  onPress,
+  now,
+}: {
+  notification: NotificationLike;
+  actors?: UserSummary[];
+  onPress?: () => void;
+  now?: Date;
+}) {
+  const { colors } = useTheme();
   const when = relativeTime(notification.createdAt, now);
+  const people = actors ?? (notification.actor ? [notification.actor] : []);
   return (
     <Pressable
       accessibilityRole="button"
@@ -86,7 +116,21 @@ export function NotificationRow({ notification, onPress, now }: { notification: 
       onPress={onPress}
       className={`min-h-12 flex-row items-center gap-3 rounded-card px-2 py-2.5 active:bg-mie ${notification.read ? "" : "bg-card"}`}
     >
-      {notification.actor ? <Avatar user={notification.actor} size={40} /> : <Mark size={40} label={null} />}
+      <View className="relative">
+        {people.length > 1 ? (
+          <AvatarGroup users={people} max={2} size={34} />
+        ) : people[0] ? (
+          <Avatar user={people[0]} size={40} />
+        ) : (
+          <Mark size={40} label={null} />
+        )}
+        <View
+          testID={`notification-icon-${notification.type}`}
+          className="absolute -bottom-1 -right-1 h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-paper bg-tomato"
+        >
+          <Icon name={NOTIFICATION_ICONS[notification.type]} size={11} color={colors.paper} strokeWidth={2.6} />
+        </View>
+      </View>
       <View className="flex-1 gap-0.5">
         <Text variant="bodySmall" className={notification.read ? "" : "font-medium"}>
           {notification.text}
@@ -96,6 +140,7 @@ export function NotificationRow({ notification, onPress, now }: { notification: 
         </Text>
       </View>
       {notification.read ? null : <UnreadDot />}
+      {notification.recipe ? <RecipePhoto uri={notification.recipe.cover} height={44} width={44} rounded /> : null}
     </Pressable>
   );
 }

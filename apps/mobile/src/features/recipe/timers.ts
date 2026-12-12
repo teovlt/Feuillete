@@ -21,6 +21,8 @@ type Options = {
   onStart?: () => void;
   /** Quand un minuteur arrive à zéro, app ouverte. */
   onDone?: (timer: CookingTimer) => void;
+  /** Réglage « Minuteurs » (Réglages › Notifications) : coupé, aucune notification de fin n'est programmée. */
+  notify?: boolean;
 };
 
 const secondsLeft = (endAt: number, now: number) => Math.max(0, Math.ceil((endAt - now) / 1000));
@@ -30,7 +32,7 @@ const secondsLeft = (endAt: number, now: number) => Math.max(0, Math.ceil((endAt
  * Chaque minuteur qui tourne a sa notification de fin programmée auprès du système (pour l'app en arrière-plan) ;
  * elle est annulée à la pause, à la remise à zéro et à la sortie du mode cuisine.
  */
-export function useCookingTimers({ recipeTitle, onStart, onDone }: Options) {
+export function useCookingTimers({ recipeTitle, onStart, onDone, notify = true }: Options) {
   const [timers, setTimers] = useState<Record<string, CookingTimer>>({});
   // Notification programmée par minuteur. Le jeton écarte une programmation arrivée après une annulation.
   const scheduled = useRef(new Map<string, { token: object; id: string | null }>());
@@ -49,6 +51,7 @@ export function useCookingTimers({ recipeTitle, onStart, onDone }: Options) {
   const schedule = useCallback(
     (timer: Pick<CookingTimer, "stepId" | "label">, seconds: number) => {
       unschedule(timer.stepId);
+      if (!notify) return;
       const token = {};
       scheduled.current.set(timer.stepId, { token, id: null });
       void scheduleTimerNotification({
@@ -61,7 +64,7 @@ export function useCookingTimers({ recipeTitle, onStart, onDone }: Options) {
         else void cancelTimerNotification(id);
       });
     },
-    [recipeTitle, unschedule],
+    [recipeTitle, unschedule, notify],
   );
 
   // Le décompte : seulement tant qu'un minuteur tourne.
