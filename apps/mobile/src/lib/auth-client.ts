@@ -14,7 +14,7 @@ export const authClient = createAuthClient({
 
 export const { useSession, signOut } = authClient;
 
-export { authErrorMessage } from "./auth-errors";
+export { authErrorField, authErrorMessage } from "./auth-errors";
 
 /** Connexion ou inscription avec Google (navigateur sécurisé, puis retour dans l'app par le lien feuillete://). */
 export async function signInWithGoogle() {

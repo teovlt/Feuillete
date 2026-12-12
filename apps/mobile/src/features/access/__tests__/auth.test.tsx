@@ -1,12 +1,13 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 
 import ForgotPassword from "@/app/(auth)/forgot-password";
-import ResetPassword from "@/app/(auth)/reset-password";
+import ResetPassword from "@/app/reset-password";
 import SignIn from "@/app/(auth)/sign-in";
 import SignUp from "@/app/(auth)/sign-up";
 import { router } from "expo-router";
 
-import { authClient, signInWithGoogle } from "@/lib/auth-client";
+import { authClient, signInWithGoogle, signOut, useSession } from "@/lib/auth-client";
+import { handOffEmail } from "@/features/access/email-handoff";
 import { renderScreen } from "@/test/render";
 
 let mockParams: Record<string, string> = {};
@@ -16,10 +17,13 @@ jest.mock("expo-router", () => ({
 }));
 jest.mock("expo-linking", () => ({ createURL: (path: string) => `feuillete://${path.replace(/^\//, "")}` }));
 jest.mock("@/lib/auth-client", () => {
-  const { authErrorMessage } = jest.requireActual("@/lib/auth-errors");
+  const { authErrorField, authErrorMessage } = jest.requireActual("@/lib/auth-errors");
   return {
+    authErrorField,
     authErrorMessage,
     signInWithGoogle: jest.fn(async () => ({ error: null })),
+    useSession: jest.fn(() => ({ data: null, isPending: false })),
+    signOut: jest.fn(async () => undefined),
     authClient: {
       signIn: { email: jest.fn(async () => ({ error: null })) },
       signUp: { email: jest.fn(async () => ({ error: null })) },
@@ -39,6 +43,7 @@ const client = authClient as unknown as {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  (useSession as jest.Mock).mockReturnValue({ data: null, isPending: false });
   mockParams = {};
 });
 
@@ -65,7 +70,10 @@ describe("connexion", () => {
     await renderScreen(<SignIn />);
     await fireEvent.changeText(screen.getByLabelText("Email"), "lea@exemple.fr");
     await fireEvent.press(screen.getByRole("button", { name: "Mot de passe oublié ?" }));
-    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/forgot-password", params: { email: "lea@exemple.fr" } });
+    // L'email passe en mémoire, pas dans l'adresse (visible sur le web).
+    expect(mockRouter.push).toHaveBeenCalledWith("/forgot-password");
+    await renderScreen(<ForgotPassword />);
+    expect(screen.getByLabelText("Email")).toHaveProp("value", "lea@exemple.fr");
   });
 });
 
@@ -102,6 +110,19 @@ describe("inscription", () => {
     });
   });
 
+  it("affiche un pseudo déjà pris sous le champ Pseudo, pas en bas du formulaire", async () => {
+    client.signUp.email.mockResolvedValueOnce({ error: { code: "USERNAME_IS_ALREADY_TAKEN", status: 400 } });
+    await renderScreen(<SignUp />);
+    await fireEvent.press(screen.getByRole("checkbox", { name: /J'accepte les conditions/ }));
+    await fireEvent.changeText(screen.getByLabelText("Prénom ou nom"), "Léa Martin");
+    await fireEvent.changeText(screen.getByLabelText("Pseudo"), "lea.cuisine");
+    await fireEvent.changeText(screen.getByLabelText("Email"), "lea@exemple.fr");
+    await fireEvent.changeText(screen.getByLabelText("Mot de passe"), "dix-caracteres");
+    await fireEvent.press(screen.getByRole("button", { name: "Créer mon carnet" }));
+    expect(screen.getByLabelText("Pseudo")).toHaveProp("accessibilityHint", "Ce pseudo est déjà pris.");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("les liens ouvrent les conditions et la confidentialité", async () => {
     await renderScreen(<SignUp />);
     await fireEvent.press(screen.getByRole("link", { name: "conditions d'utilisation" }));
@@ -113,7 +134,7 @@ describe("inscription", () => {
 
 describe("mot de passe oublié", () => {
   it("envoie le lien vers l'app et confirme sans dire si le compte existe", async () => {
-    mockParams = { email: "lea@exemple.fr" };
+    handOffEmail("lea@exemple.fr");
     await renderScreen(<ForgotPassword />);
     expect(screen.getByLabelText("Email").props.value).toBe("lea@exemple.fr");
     await fireEvent.press(screen.getByRole("button", { name: "Envoyer le lien" }));
@@ -137,6 +158,26 @@ describe("nouveau mot de passe", () => {
     await renderScreen(<ResetPassword />);
     await fireEvent.press(screen.getByRole("button", { name: "Demander un nouveau lien" }));
     expect(mockRouter.replace).toHaveBeenCalledWith("/forgot-password");
+  });
+
+  it("un lien expiré ouvert avec une session ouverte s'affiche aussi, avec un retour au carnet", async () => {
+    (useSession as jest.Mock).mockReturnValue({ data: { user: { id: "u1" } }, isPending: false });
+    mockParams = { error: "INVALID_TOKEN" };
+    await renderScreen(<ResetPassword />);
+    expect(screen.getByText("Ce lien n'est plus valable")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Retour à mon carnet" }));
+    expect(mockRouter.replace).toHaveBeenCalledWith("/");
+  });
+
+  it("avec une session ouverte, changer le mot de passe la ferme aussi sur ce téléphone", async () => {
+    (useSession as jest.Mock).mockReturnValue({ data: { user: { id: "u1" } }, isPending: false });
+    mockParams = { token: "jeton" };
+    await renderScreen(<ResetPassword />);
+    await fireEvent.changeText(screen.getByLabelText("Nouveau mot de passe"), "nouveau-secret");
+    await fireEvent.changeText(screen.getByLabelText("Confirme-le"), "nouveau-secret");
+    await fireEvent.press(screen.getByRole("button", { name: "Changer mon mot de passe" }));
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith("/sign-in"));
+    expect(signOut).toHaveBeenCalledTimes(1);
   });
 
   it("vérifie la confirmation, puis change le mot de passe", async () => {

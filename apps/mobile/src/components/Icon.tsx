@@ -1,3 +1,4 @@
+import { View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 
 import { useTheme } from "@/theme";
@@ -75,16 +76,20 @@ export function Icon({ name, size = 24, color, filled = false, strokeWidth = 2 }
     fill: filled ? stroke : "none",
   };
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {PATHS[name].map((part, i) => {
-        if (typeof part === "string") return <Path key={i} d={part} {...common} />;
-        if ("circle" in part) {
-          const [cx, cy, r] = part.circle;
-          return <Circle key={i} cx={cx} cy={cy} r={r} {...common} />;
-        }
-        const [x, y, width, height, rx] = part.rect;
-        return <Rect key={i} x={x} y={y} width={width} height={height} rx={rx} {...common} />;
-      })}
-    </Svg>
+    // Les propriétés d'accessibilité vont sur une View : sur le web, react-native-svg les recopierait telles
+    // quelles dans le DOM (attributs inconnus, avertissements React).
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size }}>
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        {PATHS[name].map((part, i) => {
+          if (typeof part === "string") return <Path key={i} d={part} {...common} />;
+          if ("circle" in part) {
+            const [cx, cy, r] = part.circle;
+            return <Circle key={i} cx={cx} cy={cy} r={r} {...common} />;
+          }
+          const [x, y, width, height, rx] = part.rect;
+          return <Rect key={i} x={x} y={y} width={width} height={height} rx={rx} {...common} />;
+        })}
+      </Svg>
+    </View>
   );
 }

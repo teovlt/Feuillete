@@ -1,3 +1,4 @@
+import { View } from "react-native";
 import Svg, { Circle, G, Text as SvgText } from "react-native-svg";
 
 import { fonts, logo, type Palette, useTheme } from "@/theme";
@@ -54,24 +55,27 @@ export function Mark({ size = 48, variant = "default", color, label = "Feuillet�
     ? { accessible: true, accessibilityRole: "image" as const, accessibilityLabel: label }
     : { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
   return (
-    <Svg width={Math.max(size, logo.minSize)} height={Math.max(size, logo.minSize)} viewBox="0 0 108 108" {...a11y}>
-      <G transform={TILT}>
-        <Circle
-          cx={54}
-          cy={54}
-          r={R}
-          fill="none"
-          stroke={ink}
-          strokeWidth={ringStroke}
-          strokeLinecap="round"
-          strokeDasharray={`${C - GAP} ${GAP}`}
-          transform={RING_ROTATION}
-        />
-        <SvgText x={54} y={67} textAnchor="middle" fontFamily={fonts.display} fontSize={36} fill={ink}>
-          {letter}
-        </SvgText>
-        <Circle cx={DOT.x} cy={DOT.y} r={dotRadius} fill={dot} />
-      </G>
-    </Svg>
+    // Accessibilité portée par une View : sur le web, react-native-svg recopierait ces propriétés dans le DOM.
+    <View {...a11y} style={{ width: Math.max(size, logo.minSize), height: Math.max(size, logo.minSize) }}>
+      <Svg width={Math.max(size, logo.minSize)} height={Math.max(size, logo.minSize)} viewBox="0 0 108 108">
+        <G transform={TILT}>
+          <Circle
+            cx={54}
+            cy={54}
+            r={R}
+            fill="none"
+            stroke={ink}
+            strokeWidth={ringStroke}
+            strokeLinecap="round"
+            strokeDasharray={`${C - GAP} ${GAP}`}
+            transform={RING_ROTATION}
+          />
+          <SvgText x={54} y={67} textAnchor="middle" fontFamily={fonts.display} fontSize={36} fill={ink}>
+            {letter}
+          </SvgText>
+          <Circle cx={DOT.x} cy={DOT.y} r={dotRadius} fill={dot} />
+        </G>
+      </Svg>
+    </View>
   );
 }

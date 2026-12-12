@@ -92,6 +92,8 @@ function RootNavigator() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+      {/* Lien du mail « mot de passe oublié » : s'ouvre avec ou sans session sur le téléphone. */}
+      <Stack.Screen name="reset-password" options={{ animation: "slide_from_right" }} />
       {/* Conditions et confidentialité, lisibles avec ou sans compte. */}
       <Stack.Screen name="legal/[doc]" options={{ animation: "slide_from_right" }} />
       {/* Catalogue du design system, réservé au dev (dev/_layout.tsx renvoie à l'accueil en production). */}

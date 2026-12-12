@@ -74,33 +74,34 @@ export function NotebookPage({ children, section, coffeeStain, holes = true, cla
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
       {size.w > 0 ? (
-        <Svg
-          width={size.w}
-          height={size.h}
-          style={{ position: "absolute" }}
+        // Accessibilité et clics portés par une View : sur le web, react-native-svg recopierait ces propriétés dans le DOM.
+        <View
           pointerEvents="none"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
+          style={{ position: "absolute", width: size.w, height: size.h }}
         >
-          {grid ? <Path d={grid} stroke={colors.grid} strokeWidth={gridLine} /> : null}
-          <Line
-            x1={margin.x + margin.width / 2}
-            y1={0}
-            x2={margin.x + margin.width / 2}
-            y2={size.h}
-            stroke={colors.margin}
-            strokeWidth={margin.width}
-          />
-          {Array.from({ length: holeCount }, (_, i) => (
-            <Circle
-              key={i}
-              cx={texture.holes.x}
-              cy={texture.holes.every / 2 + i * texture.holes.every}
-              r={texture.holes.radius}
-              fill={colors.holes}
+          <Svg width={size.w} height={size.h}>
+            {grid ? <Path d={grid} stroke={colors.grid} strokeWidth={gridLine} /> : null}
+            <Line
+              x1={margin.x + margin.width / 2}
+              y1={0}
+              x2={margin.x + margin.width / 2}
+              y2={size.h}
+              stroke={colors.margin}
+              strokeWidth={margin.width}
             />
-          ))}
-        </Svg>
+            {Array.from({ length: holeCount }, (_, i) => (
+              <Circle
+                key={i}
+                cx={texture.holes.x}
+                cy={texture.holes.every / 2 + i * texture.holes.every}
+                r={texture.holes.radius}
+                fill={colors.holes}
+              />
+            ))}
+          </Svg>
+        </View>
       ) : null}
       {coffeeStain ? (
         <View className="absolute" style={{ right: "12%", top: "58%" }}>

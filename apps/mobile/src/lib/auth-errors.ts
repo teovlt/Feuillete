@@ -18,3 +18,19 @@ export function authErrorMessage(error: { code?: string; message?: string; statu
   if (error.status === 0 || error.message?.includes("Network")) return "Impossible de joindre le serveur.";
   return error.message ?? "Une erreur est survenue.";
 }
+
+/** Champ du formulaire concerné par une erreur d'authentification, pour l'afficher sous ce champ plutôt qu'en bas. */
+export function authErrorField(error: { code?: string } | null | undefined): "username" | "email" | "password" | null {
+  switch (error?.code) {
+    case "USERNAME_IS_ALREADY_TAKEN":
+    case "USERNAME_IS_ALREADY_TAKEN_PLEASE_TRY_ANOTHER":
+      return "username";
+    case "USER_ALREADY_EXISTS":
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
+      return "email";
+    case "PASSWORD_TOO_SHORT":
+      return "password";
+    default:
+      return null;
+  }
+}

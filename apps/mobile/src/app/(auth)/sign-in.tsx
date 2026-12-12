@@ -8,6 +8,7 @@ import { PasswordField, TextField } from "@/components/Field";
 import { Screen } from "@/components/Screen";
 import { Text } from "@/components/Text";
 import { TopBar } from "@/components/TopBar";
+import { handOffEmail } from "@/features/access/email-handoff";
 import { FormError, GoogleButton, InlineLink, LegalSentence, OrDivider } from "@/features/access/parts";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { fieldErrors } from "@/lib/forms";
@@ -76,7 +77,10 @@ export default function SignIn() {
             label="Mot de passe oublié ?"
             variant="ghost"
             size="sm"
-            onPress={() => router.push({ pathname: "/forgot-password", params: { email: values.email } })}
+            onPress={() => {
+              handOffEmail(values.email);
+              router.push("/forgot-password");
+            }}
           />
         </View>
       </View>

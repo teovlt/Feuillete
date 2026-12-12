@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/Selection";
 import { Text } from "@/components/Text";
 import { TopBar } from "@/components/TopBar";
 import { FormError, GoogleButton, InlineLink, LegalSentence, OrDivider } from "@/features/access/parts";
-import { authClient, authErrorMessage } from "@/lib/auth-client";
+import { authClient, authErrorField, authErrorMessage } from "@/lib/auth-client";
 import { fieldErrors } from "@/lib/forms";
 
 type Values = { name: string; username: string; email: string; password: string; acceptTerms: boolean };
@@ -53,7 +53,11 @@ export default function SignUp() {
     // acceptTerms est vérifié aussi par l'API (hook Better Auth) avant toute création de compte.
     const { error } = await authClient.signUp.email(parsed.data as Parameters<typeof authClient.signUp.email>[0]);
     setLoading(false);
-    if (error) setFormError(authErrorMessage(error));
+    if (error) {
+      const field = authErrorField(error);
+      if (field) setErrors({ [field]: authErrorMessage(error) });
+      else setFormError(authErrorMessage(error));
+    }
     // En cas de succès, la session s'ouvre et le routeur passe à l'onboarding.
   }
 

@@ -11,15 +11,20 @@ import { Text } from "@/components/Text";
 import { useToast } from "@/components/Toast";
 import { TopBar } from "@/components/TopBar";
 import { FormError } from "@/features/access/parts";
-import { authClient, authErrorMessage } from "@/lib/auth-client";
+import { authClient, authErrorMessage, signOut, useSession } from "@/lib/auth-client";
 
 /**
  * Nouveau mot de passe, ouvert depuis le lien du mail (feuillete://reset-password?token=…). Un lien expiré
  * arrive avec ?error=INVALID_TOKEN. Après le changement, toutes les sessions sont fermées (côté API).
+ * Hors du groupe (auth) : le lien peut être ouvert avec une session déjà ouverte sur le téléphone, et doit
+ * alors s'afficher quand même (lien expiré compris) au lieu de renvoyer en silence sur l'accueil.
  */
 export default function ResetPassword() {
   const { token, error: linkError } = useLocalSearchParams<{ token?: string; error?: string }>();
   const toast = useToast();
+  const { data: session } = useSession();
+  const signedIn = Boolean(session);
+  const leave = () => (signedIn ? router.replace("/") : router.dismissTo("/sign-in"));
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});
@@ -29,13 +34,13 @@ export default function ResetPassword() {
 
   if (!token || linkError) {
     return (
-      <Screen header={<TopBar title="Nouveau mot de passe" onLeft={() => router.dismissTo("/sign-in")} />}>
+      <Screen header={<TopBar title="Nouveau mot de passe" onLeft={leave} />}>
         <EmptyState
           kind="error"
           title="Ce lien n'est plus valable"
           note="il ne sert qu'une heure"
-          actionLabel="Demander un nouveau lien"
-          onAction={() => router.replace("/forgot-password")}
+          actionLabel={signedIn ? "Retour à mon carnet" : "Demander un nouveau lien"}
+          onAction={signedIn ? leave : () => router.replace("/forgot-password")}
         />
       </Screen>
     );
@@ -56,12 +61,15 @@ export default function ResetPassword() {
       setFormError(authErrorMessage(error));
       return;
     }
+    // L'API a fermé toutes les sessions, y compris celle de ce téléphone s'il y en avait une : on l'oublie ici aussi.
+    if (signedIn) await signOut().catch(() => undefined);
     toast.show({ message: "Mot de passe changé", detail: "Connecte-toi avec le nouveau.", variant: "success" });
-    router.dismissTo("/sign-in");
+    if (signedIn) router.replace("/sign-in");
+    else router.dismissTo("/sign-in");
   }
 
   return (
-    <Screen header={<TopBar title="Nouveau mot de passe" onLeft={() => router.dismissTo("/sign-in")} />}>
+    <Screen header={<TopBar title="Nouveau mot de passe" onLeft={leave} />}>
       <Text>Choisis un nouveau mot de passe. Tes autres appareils seront déconnectés.</Text>
       <View className="gap-4">
         <PasswordField

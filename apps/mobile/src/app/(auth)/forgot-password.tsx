@@ -1,6 +1,6 @@
 import { emailSchema } from "@feuillete/shared";
 import * as Linking from "expo-linking";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -10,6 +10,7 @@ import { Icon } from "@/components/Icon";
 import { Screen } from "@/components/Screen";
 import { Text } from "@/components/Text";
 import { TopBar } from "@/components/TopBar";
+import { takeHandedOffEmail } from "@/features/access/email-handoff";
 import { FormError } from "@/features/access/parts";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { useTheme } from "@/theme";
@@ -19,9 +20,8 @@ import { useTheme } from "@/theme";
  * révèle pas quels emails ont un carnet. Le lien du mail rouvre l'app sur /reset-password.
  */
 export default function ForgotPassword() {
-  const params = useLocalSearchParams<{ email?: string }>();
   const { colors } = useTheme();
-  const [email, setEmail] = useState(params.email ?? "");
+  const [email, setEmail] = useState(takeHandedOffEmail);
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
