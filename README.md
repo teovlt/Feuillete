@@ -3,6 +3,7 @@
 Le carnet de recettes qu'on se passe entre proches : une app Android (Expo) et son API.
 
 > Refonte complète de l'ancienne app web TuppaGram, rangée dans [`legacy/`](legacy/) pour référence.
+> Reprendre le travail (état, installation, phase en cours) : [docs/PHASE-7.md](docs/PHASE-7.md)
 > Plan, audit et avancement : [docs/REFONTE.md](docs/REFONTE.md) · Direction artistique : [docs/DA.md](docs/DA.md) · Spec produit : [docs/SPEC.md](docs/SPEC.md)
 
 ## Organisation
