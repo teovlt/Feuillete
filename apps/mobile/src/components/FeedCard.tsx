@@ -1,5 +1,5 @@
 import { type FeedItem } from "@feuillete/shared";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { relativeTime } from "@/lib/format";
 
@@ -9,13 +9,19 @@ import { TapedPhoto } from "./Photo";
 import { Rating } from "./Selection";
 import { Text } from "./Text";
 
-type Props = { item: FeedItem; onPress?: () => void; now?: Date };
+type Props = {
+  item: FeedItem;
+  onPress?: () => void;
+  /** Ouvre le profil de la personne (avatar et nom ; action « Voir le profil » pour le lecteur d'écran). */
+  onUserPress?: () => void;
+  now?: Date;
+};
 
 /**
  * Carte du fil « Amis » : qui a fait (tamponné) ou publié quelle recette, avec la photo scotchée et l'avis.
- * Toute la carte ouvre la recette.
+ * Toute la carte ouvre la recette ; l'avatar et le nom ouvrent le profil si `onUserPress` est donné.
  */
-export function FeedCard({ item, onPress, now }: Props) {
+export function FeedCard({ item, onPress, onUserPress, now }: Props) {
   const verb = item.type === "stamp" ? "a fait" : "a publié";
   const when = relativeTime(item.at, now);
   const photo = item.type === "stamp" ? (item.stamp.photo ?? item.recipe.cover) : item.recipe.cover;
@@ -24,12 +30,22 @@ export function FeedCard({ item, onPress, now }: Props) {
   const label = [`${item.user.name} ${verb} ${item.recipe.title}`, when, comment ? `« ${comment} »` : null].filter(Boolean).join(", ");
 
   return (
-    <Card onPress={onPress} accessibilityLabel={label} className="gap-3 p-3.5">
+    <Card
+      onPress={onPress}
+      accessibilityLabel={label}
+      accessibilityActions={onUserPress ? [{ name: "profile", label: `Voir le profil de ${item.user.name}` }] : undefined}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === "profile") onUserPress?.();
+      }}
+      className="gap-3 p-3.5"
+    >
       <View className="flex-row items-center gap-2.5">
-        <Avatar user={item.user} size={36} />
+        <Pressable onPress={onUserPress} disabled={!onUserPress} hitSlop={6} testID="feed-card-user">
+          <Avatar user={item.user} size={36} />
+        </Pressable>
         <View className="flex-1">
           <Text variant="bodySmall">
-            <Text variant="bodySmall" className="font-semibold">
+            <Text variant="bodySmall" className="font-semibold" onPress={onUserPress} suppressHighlighting>
               {item.user.name}
             </Text>
             {` ${verb} `}

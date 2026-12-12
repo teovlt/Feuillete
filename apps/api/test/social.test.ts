@@ -32,6 +32,7 @@ describe("social", () => {
         canSeeContent: true,
         counts: { recipes: 1, followers: 1, following: 0 },
         relationship: { following: "accepted", followsMe: false, blocked: false, isMe: false },
+        shareUrl: `http://localhost:4000/u/${lea.username}`,
       });
       expect((await call(app, malik, "GET", `/v1/users/${lea.username}/recipes`)).body.items).toHaveLength(1);
       expect(
@@ -91,6 +92,18 @@ describe("social", () => {
       expect(await find("Dupré")).toEqual([jo.username]);
     });
 
+    it("réglages : ingrédients de base dédoublonnés en minuscules, listes trop longues refusées", async () => {
+      const set = await call(app, lea, "PATCH", "/v1/me/preferences", {
+        pantryStaples: ["Sel", "sel", "Huile d'olive"],
+        diets: ["vegetarian"],
+      });
+      expect(set.status).toBe(200);
+      expect(set.body.preferences).toMatchObject({ pantryStaples: ["sel", "huile d'olive"], diets: ["vegetarian"] });
+      const tooMany = Array.from({ length: 31 }, (_, i) => `ingrédient ${i}`);
+      expect((await call(app, lea, "PATCH", "/v1/me/preferences", { pantryStaples: tooMany })).status).toBe(400);
+      expect((await call(app, lea, "PATCH", "/v1/me/preferences", { pantryStaples: [] })).body.preferences.pantryStaples).toEqual([]);
+    });
+
     it("le pseudo est unique", async () => {
       const res = await call(app, lea, "PATCH", "/v1/me", { username: malik.username });
       expect(res.status).toBe(409);
@@ -131,6 +144,15 @@ describe("social", () => {
       // « Prévenir l'auteur » décoché : pas de notification.
       expect((await call(app, lea, "GET", "/v1/notifications")).body.items).toHaveLength(0);
       expect((await call(app, malik, "GET", "/v1/me/stamps")).body.items[0]).toMatchObject({ stampCount: 5, lastRating: 5 });
+    });
+
+    it("mon profil compte les recettes différentes que j'ai tamponnées, comme mon profil public", async () => {
+      const gratin = await publishRecipe(app, lea);
+      const quiche = await publishRecipe(app, lea, { title: "Quiche" });
+      for (const id of [gratin, gratin, quiche]) await call(app, malik, "POST", `/v1/recipes/${id}/stamps`, { notifyAuthor: false });
+      expect((await call(app, malik, "GET", "/v1/me")).body.counts).toMatchObject({ stamps: 2, recipes: 0 });
+      expect((await call(app, lea, "GET", `/v1/users/${malik.username}`)).body.counts.stamps).toBe(2);
+      expect((await call(app, lea, "GET", "/v1/me")).body.counts).toMatchObject({ stamps: 0, recipes: 2 });
     });
 
     it("on ne tamponne pas sa propre recette, ni un brouillon ; seul l'auteur du tampon le supprime", async () => {

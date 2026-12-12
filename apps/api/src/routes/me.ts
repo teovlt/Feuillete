@@ -38,9 +38,10 @@ export const meRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, { db, e
       [p] = await db.select().from(profile).where(eq(profile.userId, id));
     }
     const [u] = await db.select().from(user).where(eq(user.id, id));
-    const [counts] = await db.execute<{ recipes: number; followers: number; following: number; pending: number }>(sql`
+    const [counts] = await db.execute<{ recipes: number; stamps: number; followers: number; following: number; pending: number }>(sql`
       select
         (select count(*)::int from recipe r where r.author_id = ${id} and r.status = 'published') as recipes,
+        (select count(distinct s.recipe_id)::int from stamp s where s.user_id = ${id} and s.hidden_at is null) as stamps,
         (select count(*)::int from follow f where f.followee_id = ${id} and f.status = 'accepted') as followers,
         (select count(*)::int from follow f where f.follower_id = ${id} and f.status = 'accepted') as following,
         (select count(*)::int from follow f where f.followee_id = ${id} and f.status = 'pending') as pending
@@ -63,6 +64,7 @@ export const meRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, { db, e
       },
       counts: {
         recipes: counts?.recipes ?? 0,
+        stamps: counts?.stamps ?? 0,
         followers: counts?.followers ?? 0,
         following: counts?.following ?? 0,
         pendingRequests: counts?.pending ?? 0,

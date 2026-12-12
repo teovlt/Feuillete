@@ -42,6 +42,8 @@ export function useRecipeStamps(id: string, enabled: boolean) {
 
 /** Marque-page : enregistre ou retire la recette de mes favoris, tout de suite à l'écran, annulé si le serveur refuse. */
 export function useToggleSave(recipe: RecipeDetail | undefined) {
+  const queryClient = useQueryClient();
+  const userId = useUserKey();
   const patch = usePatchRecipe(recipe?.id ?? "");
   return useMutation({
     mutationFn: (save: boolean) => (save ? api.saveRecipe(recipe!.id) : api.unsaveRecipe(recipe!.id)),
@@ -53,6 +55,8 @@ export function useToggleSave(recipe: RecipeDetail | undefined) {
     onError: (_e, _save, context) => {
       if (context) patch((r) => ({ ...r, viewer: { ...r.viewer, saved: context.before } }));
     },
+    // L'onglet Favoris du profil (lot 5) se recharge.
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ["recipes", userId, "saved"] }),
   });
 }
 
@@ -119,6 +123,7 @@ export function useToggleNotebook(recipe: RecipeDetail | undefined) {
         },
       }));
       void queryClient.invalidateQueries({ queryKey: ["notebooks", userId] });
+      if (add) void queryClient.invalidateQueries({ queryKey: ["recipes", userId, "saved"] });
     },
   });
 }

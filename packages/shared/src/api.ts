@@ -108,7 +108,14 @@ export const meDetailSchema = z.object({
     onboarded: z.boolean(),
   }),
   preferences: preferencesSchema,
-  counts: z.object({ recipes: z.number(), followers: z.number(), following: z.number(), pendingRequests: z.number() }),
+  /** stamps : recettes différentes que j'ai tamponnées (même calcul que le profil public). */
+  counts: z.object({
+    recipes: z.number(),
+    stamps: z.number(),
+    followers: z.number(),
+    following: z.number(),
+    pendingRequests: z.number(),
+  }),
 });
 export type MeDetail = z.infer<typeof meDetailSchema>;
 /** Réponse de GET /v1/me. */
@@ -134,6 +141,8 @@ export const profileViewSchema = userSummarySchema.extend({
   canSeeContent: z.boolean(),
   counts: z.object({ recipes: z.number(), stamps: z.number(), followers: z.number(), following: z.number() }),
   relationship: relationshipSchema,
+  /** Lien de partage du profil (/u/:pseudo, page web avec aperçu qui s'ouvre dans l'app). */
+  shareUrl: url,
 });
 export type ProfileView = z.infer<typeof profileViewSchema>;
 
@@ -340,6 +349,7 @@ export const myStampedSchema = z.object({
   lastStampedAt: date,
   lastRating: z.number().nullable(),
 });
+export type MyStamped = z.infer<typeof myStampedSchema>;
 
 /* ───────────── Commentaires ───────────── */
 

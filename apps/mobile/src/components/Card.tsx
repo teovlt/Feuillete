@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { type AccessibilityActionEvent, type AccessibilityActionInfo, Pressable, View } from "react-native";
 
 import { StampShadow } from "./Button";
 
@@ -12,13 +12,25 @@ type Props = {
   className?: string;
   onPress?: () => void;
   accessibilityLabel?: string;
+  /** Actions en plus pour le lecteur d'écran (ex. « Voir le profil » d'une carte du fil, qui ouvre la recette). */
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
 };
 
 /**
  * Carte de la DA : fond carte, bordure 1,5 px encre, rayon 6, ombre tampon. Cliquable, elle s'enfonce
  * de 2 × 3 px à l'appui, comme un bouton principal.
  */
-export function Card({ children, flat, dashed, className = "", onPress, accessibilityLabel }: Props) {
+export function Card({
+  children,
+  flat,
+  dashed,
+  className = "",
+  onPress,
+  accessibilityLabel,
+  accessibilityActions,
+  onAccessibilityAction,
+}: Props) {
   const border = dashed ? "border-dashed border-grid border-2" : "border-[1.5px] border-ink";
   const surface = `rounded-card bg-card ${border} ${className}`;
   if (!onPress) {
@@ -30,7 +42,14 @@ export function Card({ children, flat, dashed, className = "", onPress, accessib
     );
   }
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} className="relative">
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
+      onPress={onPress}
+      className="relative"
+    >
       {({ pressed }) => (
         <>
           {flat || pressed ? null : <StampShadow rounded="rounded-card" />}

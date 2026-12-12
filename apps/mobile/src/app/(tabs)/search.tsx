@@ -28,6 +28,7 @@ import {
   useRefreshControl,
 } from "@/features/discover/parts";
 import { flatPages, useForYou, usePeopleSearch, usePullToRefresh, useRecipeSearch } from "@/features/discover/queries";
+import { openProfile } from "@/features/profile/parts";
 import { api, errorMessage } from "@/lib/api";
 import { useMe } from "@/lib/me";
 import { useStoredList } from "@/lib/stored-list";
@@ -304,6 +305,7 @@ function PeopleResults({ q }: { q: string }) {
           person={item}
           following={follows[item.id] ?? item.following}
           busy={busy === item.id}
+          onPress={() => openProfile(item.username)}
           onToggleFollow={() => void toggleFollow(item)}
         />
       )}

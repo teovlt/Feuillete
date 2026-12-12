@@ -214,6 +214,8 @@ Phase 6, lot 4 (création et modification de recette : saisie guidée en 3 étap
 
 > Phase 6, lot 6 (Courses : liste par rayon, ajout à la main, retrait d'une recette, vidage, partage, hors ligne) : fait, testé en web sur la vraie API, sur la branche refonte/phase-6-lot-6-courses ; en attente de ta validation ✋
 
+> Phase 6, lot 5 (Profil et carnets : mon profil, profil d'une autre personne avec abonnement, abonnés et demandes, carnets, modification du profil, réglages avec thème, goûts, ingrédients de base, notifications, compte privé, bloqués et suppression du compte) : fait, testé en web sur la vraie API, sur la branche refonte/phase-6-lot-5-profil ; en attente de ta validation ✋
+
 L'ancienne app web reste dans le repo (dossier `legacy/`) jusqu'à ce que la nouvelle la remplace, puis on la supprime.
 
 ---

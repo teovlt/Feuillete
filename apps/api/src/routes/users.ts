@@ -16,6 +16,7 @@ import { type FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 
 import { block, follow, profile, recipe, user } from "../db/schema";
+import { shareBase } from "../deps";
 import { HttpError } from "../lib/errors";
 import { decodeCursor, iso, isOffsetCursor, isTimeCursor, paginate } from "../lib/pagination";
 import { blockedBetween, canSeeProfileContent, forbidden, isBanned, listedRecipe, notFound } from "../services/access";
@@ -119,6 +120,7 @@ export const userRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, deps)
       canSeeContent: row.can_see,
       counts: { recipes: row.recipes, stamps: row.stamps, followers: row.followers, following: row.following },
       relationship: { following: row.my_follow, followsMe: row.follows_me, blocked: false, isMe: target.id === me },
+      shareUrl: `${shareBase(env)}/u/${encodeURIComponent(target.username ?? "")}`,
     };
   });
 

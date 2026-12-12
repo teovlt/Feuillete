@@ -142,6 +142,12 @@ describe("Fiche recette", () => {
     expect(screen.getByRole("button", { name: "Demandé à Léa Martin, appuie pour annuler" })).toBeOnTheScreen();
   });
 
+  it("l'auteur ouvre son profil (seul le @pseudo passe dans l'adresse)", async () => {
+    await renderScreen(<RecipeScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Voir le profil de Léa Martin" }));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/user/[username]", params: { username: "lea.cuisine" } });
+  });
+
   it("« Je l'ai fait » ouvre l'écran du tampon", async () => {
     await renderScreen(<RecipeScreen />);
     await fireEvent.press(await screen.findByRole("togglebutton", { name: /^Tamponner/ }));

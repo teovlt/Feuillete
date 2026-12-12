@@ -1,6 +1,8 @@
 import { Tabs } from "expo-router";
-import { type ColorValue, useColorScheme } from "react-native";
+import { type ColorValue } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
+
+import { useTheme } from "@/theme";
 
 import tokens from "../../../../../docs/design/tokens.json";
 
@@ -31,7 +33,8 @@ function Icon({ name, color }: { name: IconName; color: ColorValue }) {
 }
 
 export default function TabsLayout() {
-  const c = tokens.color[useColorScheme() === "dark" ? "dark" : "light"];
+  // Suit le réglage « Carnet de nuit » (Réglages), pas seulement le téléphone.
+  const c = tokens.color[useTheme().scheme];
   const tab = (title: string, icon: IconName) => ({
     title,
     tabBarIcon: ({ color }: { color: ColorValue }) => <Icon name={icon} color={color} />,

@@ -9,7 +9,7 @@ import {
   type Stamp,
 } from "@feuillete/shared";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/Button";
@@ -19,6 +19,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { IngredientRow } from "@/components/Rows";
 import { Rating } from "@/components/Selection";
 import { Text } from "@/components/Text";
+import { openProfile } from "@/features/profile/parts";
 import { ApiError, isOfflineError } from "@/lib/api";
 import {
   BUDGET_LABELS,
@@ -117,11 +118,28 @@ export function AuthorRow({
   const following = viewer.followingAuthor;
   const canFollow = !viewer.isAuthor && Boolean(author.username);
   const cooked = plural(recipe.stampersCount, "personne l'a faite", "personnes l'ont faite");
+  // L'auteur ouvre son profil (lot 5) ; ma propre recette ouvre l'onglet Profil.
+  const openAuthor = () => (viewer.isAuthor ? router.navigate("/profile") : openProfile(author.username));
   return (
     <View className="flex-row items-center gap-3">
-      <Avatar user={author} size={40} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={viewer.isAuthor ? "Voir mon profil" : `Voir le profil de ${author.name}`}
+        onPress={openAuthor}
+        disabled={!viewer.isAuthor && !author.username}
+        hitSlop={4}
+        className="rounded-full"
+      >
+        <Avatar user={author} size={40} />
+      </Pressable>
       <View className="flex-1">
-        <Text variant="bodySmall" numberOfLines={1}>
+        <Text
+          variant="bodySmall"
+          numberOfLines={1}
+          onPress={openAuthor}
+          accessibilityRole="link"
+          accessibilityLabel={viewer.isAuthor ? "par toi" : `par ${author.name}, voir son profil`}
+        >
           par{" "}
           <Text variant="bodySmall" className="font-semibold">
             {viewer.isAuthor ? "toi" : author.name}

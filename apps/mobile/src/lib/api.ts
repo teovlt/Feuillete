@@ -8,12 +8,15 @@ import {
   healthSchema,
   ingredientSuggestionSchema,
   meSchema,
+  myStampedSchema,
   notebookSchema,
   okSchema,
   type OnboardingInput,
   page,
   personSchema,
+  type PreferencesUpdate,
   type ProfileUpdate,
+  profileViewSchema,
   type pushTokenInputSchema,
   recipeCardSchema,
   recipeDetailSchema,
@@ -22,6 +25,7 @@ import {
   type StampInput,
   stampResultSchema,
   stampSchema,
+  userSummarySchema,
 } from "@feuillete/shared";
 import { Platform } from "react-native";
 import { z } from "zod";
@@ -157,4 +161,29 @@ export const api = {
   removeFromNotebook: (notebookId: string, recipeId: string) =>
     apiRequest("DELETE", `/v1/notebooks/${id(notebookId)}/recipes/${id(recipeId)}`, okSchema),
   report: (input: ReportInput) => apiRequest("POST", "/v1/reports", okSchema, input),
+
+  // Profil, carnets et réglages (phase 6, lot 5)
+  updatePreferences: (input: PreferencesUpdate) => apiRequest("PATCH", "/v1/me/preferences", meSchema, input),
+  myRecipes: ({ cursor, limit = 20 }: PageParams = {}) =>
+    apiGet(`/v1/me/recipes${toQueryString({ status: "published", cursor, limit })}`, recipePageSchema),
+  myStamps: ({ cursor, limit = 20 }: PageParams = {}) => apiGet(`/v1/me/stamps${toQueryString({ cursor, limit })}`, page(myStampedSchema)),
+  saved: ({ cursor, limit = 20 }: PageParams = {}) => apiGet(`/v1/me/saved${toQueryString({ cursor, limit })}`, recipePageSchema),
+  profile: (username: string) => apiGet(`/v1/users/${id(username)}`, profileViewSchema),
+  userRecipes: (username: string, { cursor, limit = 20 }: PageParams = {}) =>
+    apiGet(`/v1/users/${id(username)}/recipes${toQueryString({ cursor, limit })}`, recipePageSchema),
+  userStamps: (username: string, { cursor, limit = 20 }: PageParams = {}) =>
+    apiGet(`/v1/users/${id(username)}/stamps${toQueryString({ cursor, limit })}`, page(myStampedSchema)),
+  followList: (username: string, list: "followers" | "following", { cursor, limit = 30 }: PageParams = {}) =>
+    apiGet(`/v1/users/${id(username)}/${list}${toQueryString({ cursor, limit })}`, page(personSchema)),
+  followRequests: () => apiGet("/v1/me/follow-requests?limit=50", page(userSummarySchema)),
+  acceptFollowRequest: (userId: string) => apiRequest("POST", `/v1/me/follow-requests/${id(userId)}/accept`, okSchema),
+  /** Refuser une demande d'abonnement (ou retirer un abonné). */
+  removeFollower: (userId: string) => apiRequest("DELETE", `/v1/me/followers/${id(userId)}`, okSchema),
+  block: (username: string) => apiRequest("POST", `/v1/users/${id(username)}/block`, okSchema),
+  unblock: (username: string) => apiRequest("DELETE", `/v1/users/${id(username)}/block`, okSchema),
+  blocks: () => apiGet("/v1/me/blocks", peopleSchema),
+  renameNotebook: (notebookId: string, name: string) => apiRequest("PATCH", `/v1/notebooks/${id(notebookId)}`, notebookSchema, { name }),
+  deleteNotebook: (notebookId: string) => apiRequest("DELETE", `/v1/notebooks/${id(notebookId)}`, okSchema),
+  notebookRecipes: (notebookId: string, { cursor, limit = 20 }: PageParams = {}) =>
+    apiGet(`/v1/notebooks/${id(notebookId)}/recipes${toQueryString({ cursor, limit })}`, recipePageSchema),
 };

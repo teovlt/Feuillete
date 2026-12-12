@@ -20,7 +20,7 @@ export const me = (preferences: Partial<Me["preferences"]> = {}): Me => ({
     notificationPrefs: {} as Me["preferences"]["notificationPrefs"],
     ...preferences,
   },
-  counts: { recipes: 0, followers: 0, following: 0, pendingRequests: 0 },
+  counts: { recipes: 0, stamps: 0, followers: 0, following: 0, pendingRequests: 0 },
 });
 
 /** Une recette de démo : identifiant UUID valide et titre unique. */

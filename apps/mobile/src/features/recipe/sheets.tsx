@@ -219,8 +219,15 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
   other: "Autre chose",
 };
 
+const REPORT_TITLES: Record<ReportInput["targetType"], string> = {
+  recipe: "Signaler la recette",
+  comment: "Signaler le commentaire",
+  stamp: "Signaler le tampon",
+  user: "Signaler le profil",
+};
+
 /**
- * Signalement (recette, commentaire) : un motif, une précision facultative. La réponse ne dit jamais qui a
+ * Signalement (recette, commentaire, profil) : un motif, une précision facultative. La réponse ne dit jamais qui a
  * signalé ni combien de fois (docs/SPEC.md §8) : on remercie, toujours de la même façon.
  */
 export function ReportSheet({
@@ -268,7 +275,7 @@ export function ReportSheet({
     <BottomSheet
       visible={visible}
       onClose={close}
-      title={target?.targetType === "comment" ? "Signaler le commentaire" : "Signaler la recette"}
+      title={REPORT_TITLES[target?.targetType ?? "recipe"]}
       footer={<Button label="Envoyer le signalement" icon="flag" onPress={submit} loading={report.isPending} />}
     >
       <View accessibilityRole="radiogroup" accessibilityLabel="Motif du signalement">

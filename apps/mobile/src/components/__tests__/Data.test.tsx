@@ -65,6 +65,19 @@ describe("composants de données", () => {
     expect(onPress).toHaveBeenCalled();
   });
 
+  it("l'avatar de la carte du fil ouvre le profil, aussi par une action du lecteur d'écran", async () => {
+    const onPress = jest.fn();
+    const onUserPress = jest.fn();
+    await render(<FeedCard item={feedItem} now={fixtureNow} onPress={onPress} onUserPress={onUserPress} />);
+    await fireEvent.press(screen.getByTestId("feed-card-user"));
+    expect(onUserPress).toHaveBeenCalledTimes(1);
+    const card = screen.getByRole("button", { name: /^Hugo Bernard a fait/ });
+    expect(card.props.accessibilityActions).toEqual([{ name: "profile", label: "Voir le profil de Hugo Bernard" }]);
+    await fireEvent(card, "accessibilityAction", { nativeEvent: { actionName: "profile" } });
+    expect(onUserPress).toHaveBeenCalledTimes(2);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
   it("la ligne de réglage et l'état vide déclenchent leur action", async () => {
     const onRow = jest.fn();
     const onAction = jest.fn();

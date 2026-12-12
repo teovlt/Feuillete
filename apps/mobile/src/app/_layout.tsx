@@ -14,7 +14,7 @@ import { ToastProvider } from "@/components/Toast";
 import { signOut, useSession } from "@/lib/auth-client";
 import { isOnboarded, useMe } from "@/lib/me";
 import { registerPushToken } from "@/lib/notifications";
-import { ThemeProvider, useAppFonts } from "@/theme";
+import { ThemePreferenceProvider, ThemeProvider, useAppFonts, useTheme } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -23,16 +23,24 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <QueryClientProvider client={queryClient}>
-          <ToastProvider>
-            <StatusBar style="auto" />
-            <RootNavigator />
-          </ToastProvider>
-        </QueryClientProvider>
-      </ThemeProvider>
+      <ThemePreferenceProvider>
+        <ThemeProvider>
+          <QueryClientProvider client={queryClient}>
+            <ToastProvider>
+              <ThemedStatusBar />
+              <RootNavigator />
+            </ToastProvider>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </ThemePreferenceProvider>
     </SafeAreaProvider>
   );
+}
+
+/** Barre d'état lisible sur le papier (jour) comme sur le carnet de nuit, même quand le thème est forcé. */
+function ThemedStatusBar() {
+  const { scheme } = useTheme();
+  return <StatusBar style={scheme === "dark" ? "light" : "dark"} />;
 }
 
 /**
@@ -90,6 +98,13 @@ function RootNavigator() {
         {/* Mode cuisine : pas de retour par balayage (il se confond avec le changement d'étape), sortie confirmée. */}
         <Stack.Screen name="recipe/[id]/cook" options={{ animation: "fade", gestureEnabled: false }} />
         <Stack.Screen name="recipe/[id]/stamp" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+        {/* Profil, carnets et réglages (lot 5). Les adresses ne portent que le @pseudo ou un identifiant. */}
+        <Stack.Screen name="user/[username]/index" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="user/[username]/[list]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="follow-requests" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="notebook/[id]" options={{ animation: "slide_from_right" }} />
+        <Stack.Screen name="profile/edit" options={{ animation: "slide_from_bottom" }} />
+        <Stack.Screen name="settings" />
       </Stack.Protected>
       {/* Pseudo (après Google), régimes, envies, amis à suivre. */}
       <Stack.Protected guard={signedIn && !onboarded}>

@@ -9,6 +9,11 @@ const AUTH_ERRORS: Record<string, string> = {
   TERMS_NOT_ACCEPTED: "Il faut accepter les conditions pour créer un compte.",
   INVALID_TOKEN: "Ce lien n'est plus valable. Demande un nouveau lien.",
   PROVIDER_NOT_FOUND: "La connexion avec Google n'est pas disponible pour le moment.",
+  // Réglages du compte (lot 5) : changer le mot de passe, supprimer le compte.
+  INVALID_PASSWORD: "Mot de passe incorrect.",
+  PASSWORD_TOO_LONG: "Mot de passe trop long (128 caractères maximum).",
+  SESSION_EXPIRED: "Pour ta sécurité, reconnecte-toi puis réessaie.",
+  CREDENTIAL_ACCOUNT_NOT_FOUND: "Ton compte n'a pas de mot de passe : il se connecte avec Google.",
 };
 
 export function authErrorMessage(error: { code?: string; message?: string; status?: number } | null | undefined): string {
@@ -29,6 +34,8 @@ export function authErrorField(error: { code?: string } | null | undefined): "us
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
       return "email";
     case "PASSWORD_TOO_SHORT":
+    case "PASSWORD_TOO_LONG":
+    case "INVALID_PASSWORD":
       return "password";
     default:
       return null;

@@ -49,6 +49,9 @@ const PATHS = {
   ],
   more: ["M5 12h.01M12 12h.01M19 12h.01"],
   alert: ["M12 8v5M12 16.5h.01", { circle: [12, 12, 9] }],
+  // Réglages (curseurs) et cadenas du compte privé : ajoutés au lot 5, même trait.
+  settings: ["M4 7h9M17 7h3M4 17h3M11 17h9", { circle: [15, 7, 2] }, { circle: [9, 17, 2] }],
+  lock: ["M8 11V8a4 4 0 0 1 8 0v3", { rect: [5, 11, 14, 10, 2] }],
 } as const;
 
 export type IconName = keyof typeof PATHS;

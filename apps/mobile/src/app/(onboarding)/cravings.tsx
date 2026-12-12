@@ -1,19 +1,8 @@
-import { CRAVING_LABELS, CRAVINGS, type Craving } from "@feuillete/shared";
+import { CRAVING_LABELS, CRAVINGS } from "@feuillete/shared";
 import { router } from "expo-router";
 
 import { Chip } from "@/components/Chip";
-import { type IconName } from "@/components/Icon";
-import { ChipGroup, OnboardingStep, useOnboarding } from "@/features/access/onboarding";
-
-const CRAVING_ICONS: Record<Craving, IconName> = {
-  quick: "clock",
-  cheap: "basket",
-  veggie: "leaf",
-  comfort: "flame",
-  light: "heart",
-  batch: "calendar",
-  festive: "users",
-};
+import { ChipGroup, CRAVING_ICONS, OnboardingStep, useOnboarding } from "@/features/access/onboarding";
 
 /** Onboarding 2/3 : les envies, qui personnalisent « Pour toi » dès le premier écran. */
 export default function Cravings() {

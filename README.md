@@ -51,6 +51,10 @@ Création de recette : `POST /v1/recipes` accepte un `id` (UUID) choisi par l'ap
 (un brouillon renvoyé après une coupure réseau n'est pas dupliqué) ; les erreurs `RECIPE_INCOMPLETE` donnent les champs
 en cause dans `error.details` (`[{ path, message }]`).
 
+Profils : `GET /v1/me` compte mes recettes publiées, les recettes différentes que j'ai tamponnées (`counts.stamps`),
+mes abonnés, mes abonnements et les demandes en attente ; `GET /v1/users/:pseudo` donne aussi `shareUrl` (la page
+`/u/:pseudo`).
+
 Modération : personne ne devient admin tout seul. Pour donner (ou retirer) le rôle :
 
 ```bash
@@ -147,6 +151,26 @@ selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboar
   texte. Hors ligne : la dernière liste et les changements en attente restent sur le téléphone (AsyncStorage, par
   compte) et partent dans l'ordre au retour du réseau ; un changement refusé par le serveur est annulé à l'écran.
   La fiche recette ajoute une recette avec `useAddRecipeToList()` (`src/features/shopping/hooks.ts`).
+- **Profil** (`(tabs)/profile`, code dans `src/features/profile`) : avatar, nom, @pseudo, ville, bio, compteurs
+  (recettes, tampons, abonnés, abonnements), puis « Mon carnet » (mes recettes publiées), « Tamponnées » et « Favoris »
+  (« Tous mes favoris » et mes carnets, « Nouveau carnet »). Raccourcis vers les réglages, « Modifier mon profil » et
+  les demandes d'abonnement en attente.
+- **Profil d'une autre personne** (`user/[pseudo]`, seul le pseudo passe dans l'adresse) : suivre, demande envoyée
+  (compte privé), se désabonner, « Te suit » ; recettes et tampons, ou « Ce carnet est privé » ; menu ⋯ : partager le
+  lien `/u/:pseudo`, signaler, bloquer. On y arrive depuis l'auteur d'une fiche recette, la recherche de personnes et le
+  fil Amis (`openProfile(pseudo)` dans `src/features/profile/parts.tsx`). Mon propre pseudo renvoie sur l'onglet Profil.
+- **Abonnés et abonnements** (`user/[pseudo]/followers`, `user/[pseudo]/following`) et **demandes d'abonnement**
+  (`follow-requests` : accepter ou refuser).
+- **Carnet** (`notebook/[id]`, `notebook/favoris` pour mes favoris) : recettes du carnet, retrait avec « Annuler »,
+  renommer, supprimer (avec confirmation ; les recettes restent dans les favoris).
+- **Modifier mon profil** (`profile/edit`, modale) : photo (mêmes outils que la création : recadrage carré, WebP, envoi
+  avec progression), nom, @pseudo (pris → message sous le champ), bio, ville ; seuls les champs changés partent.
+- **Réglages** (`settings`, code dans `src/features/settings`) : compte (email, mot de passe, déconnexion), compte
+  privé (passer en public accepte les demandes en attente, d'où une confirmation), utilisateurs bloqués, régimes,
+  allergies et envies (mêmes choix que l'onboarding), ingrédients de base (ignorés par « Dans mon frigo »),
+  notifications par type, thème (comme le téléphone, jour, carnet de nuit : gardé sur le téléphone,
+  `src/theme/preference.tsx`), langue (français seulement), pages légales et suppression du compte en deux temps
+  (@pseudo à retaper, mot de passe si le compte en a un), qui déconnecte et vide le cache.
 - **Conditions et confidentialité** (`legal/[doc]`) : résumés provisoires tirés de la spec, à remplacer par les textes
   complets en phase 8.
 

@@ -56,7 +56,7 @@ const me = (patch: Partial<Me> = {}): Me => ({
     pantryStaples: [],
     notificationPrefs: {} as Me["preferences"]["notificationPrefs"],
   },
-  counts: { recipes: 0, followers: 0, following: 0, pendingRequests: 0 },
+  counts: { recipes: 0, stamps: 0, followers: 0, following: 0, pendingRequests: 0 },
   ...patch,
 });
 

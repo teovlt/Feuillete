@@ -26,6 +26,7 @@ import {
   useRefreshControl,
 } from "@/features/discover/parts";
 import { flatPages, useForYou, useFriendsFeed, usePullToRefresh, useRecipeSearch } from "@/features/discover/queries";
+import { openProfile } from "@/features/profile/parts";
 import { DevCatalogueLink } from "@/dev/DevCatalogueLink";
 import { useMe } from "@/lib/me";
 
@@ -203,7 +204,9 @@ function FriendsFeed() {
       testID="friends-list"
       data={items}
       keyExtractor={(item) => `${item.type}-${item.id}`}
-      renderItem={({ item }) => <FeedCard item={item} onPress={() => openRecipe(item.recipe.id)} />}
+      renderItem={({ item }) => (
+        <FeedCard item={item} onPress={() => openRecipe(item.recipe.id)} onUserPress={() => openProfile(item.user.username)} />
+      )}
       ListEmptyComponent={
         feed.isPending ? (
           <ListSkeleton count={2} />

@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useContext, useState } from "react";
 import { View } from "react-native";
 
 import { Button } from "@/components/Button";
+import { type IconName } from "@/components/Icon";
 import { Screen } from "@/components/Screen";
 import { StepProgress } from "@/components/Tabs";
 import { Text } from "@/components/Text";
@@ -87,3 +88,14 @@ export function ChipGroup({ label, children }: { label: string; children: ReactN
     </View>
   );
 }
+
+/** Icône de chaque envie (onboarding et réglages). */
+export const CRAVING_ICONS: Record<Craving, IconName> = {
+  quick: "clock",
+  cheap: "basket",
+  veggie: "leaf",
+  comfort: "flame",
+  light: "heart",
+  batch: "calendar",
+  festive: "users",
+};
