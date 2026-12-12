@@ -5,6 +5,7 @@ import { feedItem, fixtureNow, gratin, draft, notifications, shoppingItems, quic
 import { Tag } from "../Chip";
 import { EmptyState } from "../EmptyState";
 import { FeedCard } from "../FeedCard";
+import { PersonRow } from "../PersonRow";
 import { RecipeCard } from "../RecipeCard";
 import { ListRow, NotificationRow } from "../Rows";
 import { ShoppingItemRow } from "../ShoppingItemRow";
@@ -78,5 +79,18 @@ describe("composants de données", () => {
     expect(onRow).toHaveBeenCalled();
     expect(onAction).toHaveBeenCalled();
     expect(screen.getByRole("header", { name: "Ton carnet est vide" })).toBeOnTheScreen();
+  });
+});
+
+describe("personne à suivre", () => {
+  it("annonce la personne et bascule l'abonnement", async () => {
+    const onToggle = jest.fn();
+    const person = { id: "u2", name: "Hugo Petit", username: "hugo", image: null, bio: "Étudiant", following: "none" as const };
+    const { rerender } = await render(<PersonRow person={person} onToggleFollow={onToggle} />);
+    expect(screen.getByLabelText("Hugo Petit, @hugo, Étudiant")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Suivre Hugo Petit" }));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    await rerender(<PersonRow person={person} following="pending" onToggleFollow={onToggle} />);
+    expect(screen.getByText("Demandé")).toBeOnTheScreen();
   });
 });

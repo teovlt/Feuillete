@@ -72,6 +72,7 @@ import {
   veloute,
   vinaigrette,
 } from "@/dev/fixtures";
+import { type FollowState, PersonRow } from "@/components/PersonRow";
 import { type ColorScheme, contrastRatio, type Palette, type Section, SECTION_LABELS, SECTIONS, ThemeProvider, useTheme } from "@/theme";
 
 type SchemeChoice = "light" | "dark";
@@ -524,6 +525,8 @@ function NavigationSection() {
 
 function ListsSection() {
   const [items, setItems] = useState(shoppingItems);
+  const [follows, setFollows] = useState<Record<string, FollowState>>({ [camille.id]: "accepted", [malik.id]: "pending" });
+  const toggleFollow = (id: string) => setFollows((f) => ({ ...f, [id]: (f[id] ?? "none") === "none" ? "accepted" : "none" }));
   const aisles = [...new Set(items.map((i) => i.aisle))];
   return (
     <Block title="Listes">
@@ -563,6 +566,17 @@ function ListsSection() {
       <View className="gap-1">
         {notifications.map((n) => (
           <NotificationRow key={n.id} notification={n} now={fixtureNow} onPress={() => undefined} />
+        ))}
+      </View>
+      <Sub>Personnes à suivre</Sub>
+      <View>
+        {[hugo, camille, malik].map((u, i) => (
+          <PersonRow
+            key={u.id}
+            person={{ ...u, bio: i === 0 ? "Étudiant, budget serré" : null, following: "none" }}
+            following={follows[u.id] ?? "none"}
+            onToggleFollow={() => toggleFollow(u.id)}
+          />
         ))}
       </View>
       <Sub>Réglages</Sub>

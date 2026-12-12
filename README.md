@@ -80,7 +80,7 @@ exporté par `@/components`) : texte, icônes, boutons (principal, secondaire, d
 champs (texte, mot de passe, recherche, zone de texte, compteur), puces et étiquettes, cases, radios, interrupteurs,
 note, avatars, tampon animé et tache de café, cartes recette (grande, ligne, mini), carte du fil, barre du haut avec
 la marque, barre d'onglets, onglets soulignés et segmentés, intercalaires, feuille du bas, dialogue, toasts, états
-vides, squelettes, lignes de courses, d'ingrédient, d'étape avec minuteur, de notification et de réglage, fond carnet.
+vides, squelettes, lignes de courses, d'ingrédient, d'étape avec minuteur, de notification, de réglage et de personne à suivre, fond carnet.
 Ceux qui affichent des données prennent les types de `packages/shared/src/api.ts`.
 
 **Catalogue** : en dev, ouvre `feuillete://dev/catalogue` (ou le lien « Catalogue du design system (dev) » de
@@ -88,6 +88,24 @@ l'accueil et de l'écran de bienvenue). Il montre chaque composant et ses états
 toute adresse sous `/dev` renvoie à l'accueil. Accessibilité : cibles de 48 dp, rôles et libellés pour le lecteur
 d'écran, contrastes AA vérifiés par un test (`src/theme/__tests__/tokens.test.ts`), texte qui suit la taille choisie
 dans le téléphone, animations remplacées par un fondu si le téléphone le demande.
+
+## Écrans
+
+Les écrans sont des routes Expo Router dans [`apps/mobile/src/app`](apps/mobile/src/app), groupés par parcours ; le
+code propre à un parcours (hors composants génériques) est dans `apps/mobile/src/features`. Le layout racine aiguille
+selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboarding)`, sinon → `(tabs)`.
+
+- **Accès** (`(auth)`) : bienvenue, inscription (email ou Google, CGU à cocher dans les deux cas), connexion, mot de
+  passe oublié puis « lien envoyé » (même réponse que le compte existe ou non), nouveau mot de passe ouvert par le lien
+  du mail (`feuillete://reset-password?token=…`).
+- **Onboarding** (`(onboarding)`) : @pseudo s'il manque (compte créé avec Google), régimes et allergies, envies, proches
+  à suivre ; chaque étape se passe, « Terminer » enregistre tout (`POST /v1/me/onboarding`).
+- **Permission des notifications** (`notifications-permission`) : écran d'explication, présenté une seule fois, avant
+  la demande du système. Le jeton push est envoyé à l'API à chaque ouverture de session (il faut un projet EAS).
+- **Conditions et confidentialité** (`legal/[doc]`) : résumés provisoires tirés de la spec, à remplacer par les textes
+  complets en phase 8.
+
+Tests des écrans : `apps/mobile/src/features/*/__tests__` (l'API et l'authentification y sont simulées).
 
 ## Base de données
 

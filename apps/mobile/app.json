@@ -32,6 +32,12 @@
       "expo-web-browser",
       "expo-font",
       [
+        "expo-notifications",
+        {
+          "color": "#C23A22"
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F3EEE4",

@@ -7,24 +7,19 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { Button } from "@/components/Button";
+import { EmptyState } from "@/components/EmptyState";
+import { Screen } from "@/components/Screen";
 import { ToastProvider } from "@/components/Toast";
-import { useSession } from "@/lib/auth-client";
+import { signOut, useSession } from "@/lib/auth-client";
+import { isOnboarded, useMe } from "@/lib/me";
+import { registerPushToken } from "@/lib/notifications";
 import { ThemeProvider, useAppFonts } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }));
-  // Young Serif, Work Sans et Caveat, chargées avec expo-font avant de masquer l'écran de lancement.
-  const fontsLoaded = useAppFonts();
-  const { data: session, isPending } = useSession();
-  const ready = fontsLoaded && !isPending;
-
-  useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
-
-  if (!ready) return null;
 
   return (
     <SafeAreaProvider>
@@ -32,21 +27,75 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ToastProvider>
             <StatusBar style="auto" />
-            <Stack screenOptions={{ headerShown: false }}>
-              {/* Écrans réservés aux utilisateurs connectés. */}
-              <Stack.Protected guard={Boolean(session)}>
-                <Stack.Screen name="(tabs)" />
-              </Stack.Protected>
-              {/* Bienvenue, connexion, inscription. */}
-              <Stack.Protected guard={!session}>
-                <Stack.Screen name="(auth)" />
-              </Stack.Protected>
-              {/* Catalogue du design system, réservé au dev (dev/_layout.tsx renvoie à l'accueil en production). */}
-              <Stack.Screen name="dev" />
-            </Stack>
+            <RootNavigator />
           </ToastProvider>
         </QueryClientProvider>
       </ThemeProvider>
     </SafeAreaProvider>
+  );
+}
+
+/**
+ * Aiguillage : sans session → accès (bienvenue, connexion…) ; session sans onboarding → onboarding ;
+ * sinon → l'app. L'écran de lancement reste affiché tant que les polices, la session et le compte chargent.
+ */
+function RootNavigator() {
+  // Young Serif, Work Sans et Caveat, chargées avec expo-font avant de masquer l'écran de lancement.
+  const fontsLoaded = useAppFonts();
+  const { data: session, isPending } = useSession();
+  const me = useMe();
+  const signedIn = Boolean(session);
+  const ready = fontsLoaded && !isPending && (!signedIn || !me.isPending);
+  const onboarded = isOnboarded(me.data);
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  // Jeton push renvoyé à chaque ouverture de session (sans effet tant que la permission n'est pas donnée).
+  useEffect(() => {
+    if (signedIn && onboarded) void registerPushToken();
+  }, [signedIn, onboarded]);
+
+  if (!ready) return null;
+
+  if (signedIn && me.isError && !me.data) {
+    return (
+      <Screen>
+        <EmptyState
+          kind="offline"
+          title="Impossible d'ouvrir ton carnet"
+          note="vérifie ta connexion"
+          actionLabel="Réessayer"
+          onAction={() => void me.refetch()}
+        />
+        <Button label="Me déconnecter" variant="ghost" onPress={() => void signOut()} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      {/* L'app, une fois l'onboarding fini. */}
+      <Stack.Protected guard={signedIn && onboarded}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      {/* Pseudo (après Google), régimes, envies, amis à suivre. */}
+      <Stack.Protected guard={signedIn && !onboarded}>
+        <Stack.Screen name="(onboarding)" />
+      </Stack.Protected>
+      {/* Écran d'explication avant la demande de permission (au premier minuteur ou au premier tampon). */}
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="notifications-permission" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+      </Stack.Protected>
+      {/* Bienvenue, inscription, connexion, mot de passe oublié. */}
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      {/* Conditions et confidentialité, lisibles avec ou sans compte. */}
+      <Stack.Screen name="legal/[doc]" options={{ animation: "slide_from_right" }} />
+      {/* Catalogue du design system, réservé au dev (dev/_layout.tsx renvoie à l'accueil en production). */}
+      <Stack.Screen name="dev" />
+    </Stack>
   );
 }

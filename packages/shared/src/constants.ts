@@ -111,6 +111,15 @@ export type DishType = (typeof DISH_TYPES)[number];
 
 export const DIETS = ["vegetarian", "vegan", "pescatarian", "gluten_free", "lactose_free", "halal", "kosher"] as const;
 export type Diet = (typeof DIETS)[number];
+export const DIET_LABELS: Record<Diet, string> = {
+  vegetarian: "Végétarien",
+  vegan: "Végan",
+  pescatarian: "Pescétarien",
+  gluten_free: "Sans gluten",
+  lactose_free: "Sans lactose",
+  halal: "Halal",
+  kosher: "Casher",
+};
 
 /** Les 14 allergènes à déclaration obligatoire (règlement UE 1169/2011). */
 export const ALLERGENS = [
@@ -130,9 +139,34 @@ export const ALLERGENS = [
   "molluscs",
 ] as const;
 export type Allergen = (typeof ALLERGENS)[number];
+export const ALLERGEN_LABELS: Record<Allergen, string> = {
+  gluten: "Gluten",
+  crustaceans: "Crustacés",
+  eggs: "Œufs",
+  fish: "Poisson",
+  peanuts: "Arachides",
+  soy: "Soja",
+  milk: "Lait",
+  nuts: "Fruits à coque",
+  celery: "Céleri",
+  mustard: "Moutarde",
+  sesame: "Sésame",
+  sulphites: "Sulfites",
+  lupin: "Lupin",
+  molluscs: "Mollusques",
+};
 
 export const CRAVINGS = ["quick", "cheap", "veggie", "comfort", "light", "batch", "festive"] as const;
 export type Craving = (typeof CRAVINGS)[number];
+export const CRAVING_LABELS: Record<Craving, string> = {
+  quick: "Rapide",
+  cheap: "Pas cher",
+  veggie: "Végé",
+  comfort: "Réconfortant",
+  light: "Léger",
+  batch: "Batch cooking",
+  festive: "Pour recevoir",
+};
 
 export const FOLLOW_STATUSES = ["pending", "accepted"] as const;
 export type FollowStatus = (typeof FOLLOW_STATUSES)[number];

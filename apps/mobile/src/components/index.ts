@@ -10,6 +10,7 @@ export * from "./Icon";
 export * from "./Loader";
 export * from "./Mark";
 export * from "./NotebookPage";
+export * from "./PersonRow";
 export * from "./Photo";
 export * from "./RecipeCard";
 export * from "./Rows";
