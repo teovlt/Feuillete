@@ -125,7 +125,7 @@ describe("Liste de courses : écran", () => {
     // Un article venu de deux recettes garde leur trace.
     expect(screen.getByText("Gratin · Quiche")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Gratin, 2 articles" })).toBeOnTheScreen();
-    expect(screen.getByText(/sel, poivre, huile ne sont pas ajoutés/)).toBeOnTheScreen();
+    expect(screen.getByText(/Sel, poivre, huile ne sont pas ajoutés/)).toBeOnTheScreen();
   });
 
   it("coche tout de suite, avant la réponse du serveur", async () => {

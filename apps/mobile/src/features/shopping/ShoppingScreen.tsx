@@ -21,6 +21,7 @@ import { flatItems, type ListRecipe, recipesOf } from "./list";
 import { AddItemSheet, RecipeChip, RecipeSheet, ShoppingSkeleton, SyncBanner } from "./parts";
 import { type ShoppingOp } from "./list";
 
+const capitalizeFirst = (s: string) => s.charAt(0).toLocaleUpperCase("fr") + s.slice(1);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
 /** Message quand le serveur refuse un changement : l'écran est déjà revenu à l'état confirmé. */
@@ -150,7 +151,9 @@ export function ShoppingScreen() {
         </View>
         <Text variant="caption" tone="soft">
           Appui long sur un article pour le supprimer.
-          {recipes.length && staples.length ? ` ${staples.join(", ")} ne sont pas ajoutés depuis les recettes : tu en as toujours.` : ""}
+          {recipes.length && staples.length
+            ? ` ${capitalizeFirst(staples.join(", "))} ne sont pas ajoutés depuis les recettes : tu en as toujours.`
+            : ""}
         </Text>
         <View className="gap-2.5">
           {checkedCount ? (
