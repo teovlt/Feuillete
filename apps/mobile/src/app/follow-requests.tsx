@@ -16,7 +16,7 @@ import { errorMessage } from "@/lib/api";
 
 /**
  * Demandes d'abonnement à mon compte privé (docs/SPEC.md §4 « Social ») : accepter ou refuser. Ouvert depuis
- * mon profil et les réglages ; le lot 7 pourra y renvoyer depuis la notification « demande d'abonnement ».
+ * mon profil, les réglages et la notification « demande d'abonnement » (lot 7).
  */
 export default function FollowRequests() {
   const requests = useFollowRequests();

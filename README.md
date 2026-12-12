@@ -51,6 +51,12 @@ Création de recette : `POST /v1/recipes` accepte un `id` (UUID) choisi par l'ap
 (un brouillon renvoyé après une coupure réseau n'est pas dupliqué) ; les erreurs `RECIPE_INCOMPLETE` donnent les champs
 en cause dans `error.details` (`[{ path, message }]`).
 
+Notifications : `GET /v1/notifications` (par curseur), `GET /v1/notifications/unread-count`, `POST
+/v1/notifications/read` (`ids`, ou toutes). Chaque push porte `pushDataSchema` (`packages/shared/src/api.ts`) :
+notification, type, recette, commentaire et @pseudo de l'auteur, de quoi ouvrir le bon écran. Au-delà de 3 tampons
+reçus en une heure, le 4ᵉ envoie un seul push qui les résume (`grouped`), les suivants de l'heure aucun ; les
+notifications restent toutes dans la liste. `pnpm db:seed:demo` crée les notifications des abonnements de démo.
+
 Profils : `GET /v1/me` compte mes recettes publiées, les recettes différentes que j'ai tamponnées (`counts.stamps`),
 mes abonnés, mes abonnements et les demandes en attente ; `GET /v1/users/:pseudo` donne aussi `shareUrl` (la page
 `/u/:pseudo`).
@@ -109,8 +115,12 @@ selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboar
 - **Onboarding** (`(onboarding)`) : @pseudo s'il manque (compte créé avec Google), régimes et allergies, envies, proches
   à suivre ; chaque étape se passe, « Terminer » enregistre tout (`POST /v1/me/onboarding`).
 - **Permission des notifications** (`notifications-permission`) : écran d'explication, présenté une seule fois, avant
-  la demande du système. Le jeton push est envoyé à l'API à chaque ouverture de session (il faut un projet EAS).
-- **Accueil** (`(tabs)/index`) : « Pour toi » (suggestions du moment selon mes régimes, allergies et envies, raccourci
+  la demande du système : au premier minuteur du mode cuisine, au premier tampon reçu (sur les onglets, quand une
+  notification « a tamponné ta recette » non lue arrive) et à la demande depuis les réglages. Le jeton push est envoyé
+  à l'API à chaque ouverture de session (il faut un projet EAS).
+- **Accueil** (`(tabs)/index`) : cloche en haut à droite avec la pastille des notifications non lues
+  (`GET /v1/notifications/unread-count`, relu toutes les minutes, au retour au premier plan et à chaque push reçu) ;
+  « Pour toi » (suggestions du moment selon mes régimes, allergies et envies, raccourci
   « Dans mon frigo », ce que mes amis ont cuisiné, de saison, tendances, puis les dernières recettes publiées à
   l'infini) et « Amis » (fil des tampons et des publications des comptes suivis, par curseur). Tirer pour rafraîchir,
   squelettes, états vide, erreur et hors ligne.
@@ -171,6 +181,19 @@ selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboar
   notifications par type, thème (comme le téléphone, jour, carnet de nuit : gardé sur le téléphone,
   `src/theme/preference.tsx`), langue (français seulement), pages légales et suppression du compte en deux temps
   (@pseudo à retaper, mot de passe si le compte en a un), qui déconnecte et vide le cache.
+- **Notifications** (`notifications`, code dans `src/features/notifications`) : par jour (aujourd'hui, hier, cette
+  semaine, plus tôt), un tampon sur ma recette, un nouvel abonné, une demande d'abonnement, un commentaire, une
+  réponse, chacun avec son signe sur l'avatar et la vignette de la recette. Dans une même journée, les tampons, les
+  commentaires et les réponses sur une même recette ne font qu'une ligne (« Léa, Malik et 2 autres ont tamponné ta
+  recette… »). Toucher une ligne la marque comme lue et ouvre la recette, ses commentaires (le commentaire en
+  question surligné, `?commentId=`), le profil ou les demandes d'abonnement ; « Tout marquer comme lu » ; page après
+  page, tirer pour rafraîchir ; états vide, hors ligne (liste en cache avec un bandeau) et erreur.
+- **Notifications push** (`src/features/notifications/push.ts`, branché dans le layout racine) : toucher une
+  notification ouvre le même écran que dans la liste, app fermée (dernière réponse du système au démarrage) comme en
+  arrière-plan, et la marque comme lue ; un push regroupé (plus de 3 tampons en une heure) ouvre la liste. App
+  ouverte, un push ne s'affiche pas mais met la pastille à jour. Les réglages par type sont appliqués par l'API ; le
+  réglage « Minuteurs » coupé, le mode cuisine ne programme plus de notification de fin. Les réglages montrent aussi
+  l'état de la permission du téléphone (activer, ou ouvrir les réglages du système si elle est refusée).
 - **Conditions et confidentialité** (`legal/[doc]`) : résumés provisoires tirés de la spec, à remplacer par les textes
   complets en phase 8.
 
