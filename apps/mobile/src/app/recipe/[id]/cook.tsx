@@ -33,7 +33,8 @@ const SWIPE_DISTANCE = 60;
  * à la fin, « Bravo ! Tu l'as faite ? » propose de tamponner.
  */
 export default function CookingMode() {
-  useKeepAwake();
+  // Sans l'option, quitter avant que le verrou soit actif (ou là où il est refusé, sur le web) lève une erreur non gérée.
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const { id, servings: servingsParam } = useLocalSearchParams<{ id: string; servings?: string }>();
   const recipe = useRecipe(id);
   const data = recipe.data;

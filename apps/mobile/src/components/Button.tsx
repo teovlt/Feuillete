@@ -204,7 +204,7 @@ export function StampButton({ count, stamped, onPress, disabled }: StampButtonPr
     wasStamped.current = stamped;
   }, [stamped, reduced, scale]);
 
-  const people = plural(count, "personne l'a faite", "personnes l'ont faite");
+  const people = count ? plural(count, "personne l'a faite", "personnes l'ont faite") : "Personne ne l'a encore faite";
   return (
     <Pressable
       accessibilityRole="togglebutton"

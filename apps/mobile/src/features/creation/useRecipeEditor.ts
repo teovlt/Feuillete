@@ -318,6 +318,9 @@ export function useRecipeEditor(id: string, mode: "new" | "existing") {
       for (const task of uploads.current.values()) task.abort();
       // Un brouillon jamais synchronisé n'existe que sur le téléphone ; sinon on le supprime en ligne.
       if (current.form.status !== "new") await creationApi.remove(current.form.id);
+      // La fiche supprimée ne doit pas être relue (404) par l'écran recette encore monté sous l'éditeur.
+      const recipeId = current.form.id;
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] === "recipes" && q.queryKey.includes(recipeId) });
       await finish();
       return { ok: true };
     } catch (error) {
@@ -332,7 +335,7 @@ export function useRecipeEditor(id: string, mode: "new" | "existing") {
     } finally {
       setSubmitting(null);
     }
-  }, [finish]);
+  }, [finish, queryClient]);
 
   /** Oublier les modifications gardées sur le téléphone et repartir de la version en ligne. */
   const discardLocal = useCallback(async () => {

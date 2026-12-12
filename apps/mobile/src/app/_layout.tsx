@@ -16,11 +16,18 @@ import { signOut, useSession } from "@/lib/auth-client";
 import { isOnboarded, useMe } from "@/lib/me";
 import { registerPushToken } from "@/lib/notifications";
 import { ThemePreferenceProvider, ThemeProvider, useAppFonts, useTheme } from "@/theme";
+import { ApiError } from "@/lib/api";
 
 void SplashScreen.preventAutoHideAsync();
 
+/** Une erreur 4xx (introuvable, interdit…) ne changera pas en réessayant : on ne relance que le réseau et le serveur. */
+function shouldRetry(failureCount: number, error: unknown) {
+  if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false;
+  return failureCount < 3;
+}
+
 export default function RootLayout() {
-  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }));
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: shouldRetry } } }));
 
   return (
     <SafeAreaProvider>

@@ -67,7 +67,7 @@ describe("Mode cuisine · navigation", () => {
   it("une étape par écran, l'écran reste allumé, les ingrédients de l'étape aux portions choisies", async () => {
     await renderScreen(<CookingMode />);
     expect(await screen.findByText("Fais fondre les poireaux dans le beurre, à feu doux, avec du sel.")).toBeOnTheScreen();
-    expect(useKeepAwake).toHaveBeenCalled();
+    expect(useKeepAwake).toHaveBeenCalledWith(undefined, { suppressDeactivateWarnings: true });
     expect(screen.getByRole("header", { name: "Étape 1 sur 3" })).toBeOnTheScreen();
     // Pour 2 au lieu de 4 : 2 poireaux (pièces arrondies au-dessus), 15 g de beurre, sel à volonté.
     expect(screen.getByText("2 poireaux")).toBeOnTheScreen();
@@ -133,7 +133,7 @@ describe("Mode cuisine · minuteurs", () => {
     await waitFor(() => expect(mockApi.me).toHaveBeenCalled());
     await act(async () => undefined);
     await fireEvent.press(screen.getByRole("button", { name: "Lancer le minuteur" }));
-    expect(screen.getByRole("button", { name: "Pause le minuteur" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Mettre le minuteur en pause" })).toBeOnTheScreen();
     expect(mockSchedule).not.toHaveBeenCalled();
   });
 
@@ -148,7 +148,7 @@ describe("Mode cuisine · minuteurs", () => {
     await advance(61_000);
     expect(screen.getByText("10:59")).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByRole("button", { name: "Pause le minuteur" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Mettre le minuteur en pause" }));
     expect(mockCancel).toHaveBeenCalledWith("notif-1");
     await advance(30_000);
     expect(screen.getByText("10:59")).toBeOnTheScreen();

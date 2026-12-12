@@ -60,8 +60,9 @@ beforeEach(() => {
 /** Un brouillon déjà gardé sur le téléphone, puis l'écran qui le reprend. */
 async function openStored(form: RecipeForm, syncedPayload: string | null = null) {
   await saveDraft("u1", { form, syncedPayload });
-  await renderScreen(<RecipeEditorScreen id={form.id} mode="existing" />);
+  const view = await renderScreen(<RecipeEditorScreen id={form.id} mode="existing" />);
   await screen.findByText(/Brouillon repris|modifications gardées/);
+  return view;
 }
 
 /** Une nouvelle recette, une fois le brouillon local cherché. */
@@ -256,6 +257,19 @@ describe("Créer : publier, modifier, supprimer", () => {
     expect(mockRouter.replace).toHaveBeenCalledWith("/create");
     expect(await screen.findByText("Brouillon supprimé")).toBeOnTheScreen();
     expect(await loadDraft("u1", RECIPE_ID)).toBeNull();
+  });
+
+  it("une recette supprimée quitte le cache pour ne pas être relue (404)", async () => {
+    const { queryClient } = await openStored(completeForm({ status: "published" }), "{}");
+    queryClient.setQueryData(["recipes", "u1", "detail", RECIPE_ID], detail());
+    queryClient.setQueryData(["recipes", "u1", "stamps", RECIPE_ID], []);
+    await goToPreview();
+    await fireEvent.press(screen.getByRole("button", { name: "Supprimer la recette" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Supprimer" }));
+
+    expect(await screen.findByText("Recette supprimée")).toBeOnTheScreen();
+    expect(queryClient.getQueryData(["recipes", "u1", "detail", RECIPE_ID])).toBeUndefined();
+    expect(queryClient.getQueryData(["recipes", "u1", "stamps", RECIPE_ID])).toBeUndefined();
   });
 
   it("un brouillon jamais envoyé se jette sans appeler le serveur", async () => {

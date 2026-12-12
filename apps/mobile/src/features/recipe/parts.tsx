@@ -117,7 +117,9 @@ export function AuthorRow({
   const { author, viewer } = recipe;
   const following = viewer.followingAuthor;
   const canFollow = !viewer.isAuthor && Boolean(author.username);
-  const cooked = plural(recipe.stampersCount, "personne l'a faite", "personnes l'ont faite");
+  const cooked = recipe.stampersCount
+    ? plural(recipe.stampersCount, "personne l'a faite", "personnes l'ont faite")
+    : "Personne ne l'a encore faite";
   // L'auteur ouvre son profil (lot 5) ; ma propre recette ouvre l'onglet Profil.
   const openAuthor = () => (viewer.isAuthor ? router.navigate("/profile") : openProfile(author.username));
   return (

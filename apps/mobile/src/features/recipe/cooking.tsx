@@ -54,7 +54,7 @@ export function TimerCard({
           </View>
           <Button
             label={mainLabel}
-            accessibilityLabel={`${mainLabel} le minuteur`}
+            accessibilityLabel={running ? "Mettre le minuteur en pause" : `${mainLabel} le minuteur`}
             icon={running ? "pause" : "play"}
             size="sm"
             onPress={onMain}
