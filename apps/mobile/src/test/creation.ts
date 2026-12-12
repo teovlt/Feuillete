@@ -50,7 +50,7 @@ export function detail(patch: Partial<RecipeDetail> = {}): RecipeDetail {
       },
     ],
     steps: [{ id: "00000000-0000-4000-8000-000000000201", text: "Cuire 10 min.", timerSeconds: 600, photoKey: null, photo: null }],
-    viewer: { isAuthor: true, saved: false, stampCount: 0, lastRating: null, coffeeStain: false, notebookIds: [] },
+    viewer: { isAuthor: true, saved: false, stampCount: 0, lastRating: null, coffeeStain: false, notebookIds: [], followingAuthor: "none" },
     shareUrl: `http://localhost:4000/r/${RECIPE_ID}`,
     createdAt: "2026-12-12T10:00:00.000Z",
     ...patch,

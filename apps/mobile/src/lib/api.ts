@@ -19,7 +19,6 @@ import {
   recipeDetailSchema,
   type RecipeSearchQuery,
   type ReportInput,
-  shoppingListSchema,
   type StampInput,
   stampResultSchema,
   stampSchema,
@@ -157,7 +156,5 @@ export const api = {
     apiRequest("PUT", `/v1/notebooks/${id(notebookId)}/recipes/${id(recipeId)}`, okSchema),
   removeFromNotebook: (notebookId: string, recipeId: string) =>
     apiRequest("DELETE", `/v1/notebooks/${id(notebookId)}/recipes/${id(recipeId)}`, okSchema),
-  addRecipeToShopping: (input: { recipeId: string; servings: number; ingredientIds?: string[] }) =>
-    apiRequest("POST", "/v1/shopping/recipes", shoppingListSchema, input),
   report: (input: ReportInput) => apiRequest("POST", "/v1/reports", okSchema, input),
 };

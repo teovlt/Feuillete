@@ -11,6 +11,15 @@ jest.mock("expo-router", () => ({
   router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => ({ id: "00000000-0000-4000-8000-000000000001" }),
 }));
+// L'ajout aux courses passe par le magasin de la liste (lot 6) : on ne garde que son point d'entrée.
+const mockAddRecipe = jest.fn();
+jest.mock("@/features/shopping/hooks", () => {
+  const { useMutation } = jest.requireActual("@tanstack/react-query");
+  return {
+    ...jest.requireActual("@/features/shopping/hooks"),
+    useAddRecipeToList: () => useMutation({ mutationFn: (input: unknown) => mockAddRecipe(input) }),
+  };
+});
 jest.mock("@/lib/auth-client", () => ({ useSession: () => ({ data: { user: { id: "u1" } } }) }));
 jest.mock("@/lib/api", () => {
   const actual = jest.requireActual("@/lib/api");
@@ -27,7 +36,6 @@ jest.mock("@/lib/api", () => {
       addToNotebook: jest.fn(),
       removeFromNotebook: jest.fn(),
       createNotebook: jest.fn(),
-      addRecipeToShopping: jest.fn(),
       report: jest.fn(),
     },
   };
@@ -44,7 +52,6 @@ type Fn =
   | "addToNotebook"
   | "removeFromNotebook"
   | "createNotebook"
-  | "addRecipeToShopping"
   | "report";
 const mockApi = api as unknown as Record<Fn, jest.Mock>;
 const mockRouter = router as unknown as Record<"push" | "navigate" | "back", jest.Mock>;
@@ -60,7 +67,7 @@ beforeEach(() => {
     items: [{ id: "00000000-0000-4000-8000-000000000501", name: "Noël", recipeCount: 2, covers: [], createdAt: "" }],
   });
   mockApi.addToNotebook.mockResolvedValue({ ok: true });
-  mockApi.addRecipeToShopping.mockResolvedValue({ aisles: [], total: 0, checked: 0 });
+  mockAddRecipe.mockResolvedValue("added");
 });
 
 describe("Fiche recette", () => {
@@ -162,7 +169,7 @@ describe("Fiche recette", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ajouter aux courses" }));
     await fireEvent.press(screen.getByRole("checkbox", { name: "à volonté sel" }));
     await fireEvent.press(screen.getByRole("button", { name: "Ajouter 4 ingrédients" }));
-    expect(mockApi.addRecipeToShopping).toHaveBeenCalledWith({
+    expect(mockAddRecipe).toHaveBeenCalledWith({
       recipeId: RECIPE_ID,
       servings: 3,
       ingredientIds: recipeDetail()
@@ -170,6 +177,22 @@ describe("Fiche recette", () => {
         .map((i) => i.id),
     });
     expect(await screen.findByText("Ajouté à tes courses")).toBeOnTheScreen();
+  });
+
+  it("sans réseau, l'ajout aux courses est gardé pour plus tard", async () => {
+    mockAddRecipe.mockResolvedValue("queued");
+    await renderScreen(<RecipeScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Ajouter aux courses" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Ajouter \d+ ingrédients$/ }));
+    expect(await screen.findByText("Ajouté hors ligne")).toBeOnTheScreen();
+  });
+
+  it("l'auteur peut modifier sa recette depuis le menu", async () => {
+    mockApi.recipe.mockResolvedValue(recipeDetail({}, { isAuthor: true }));
+    await renderScreen(<RecipeScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Plus d'options" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Modifier la recette" }));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/recipe-editor/[id]", params: { id: RECIPE_ID } });
   });
 
   it("signale la recette avec un motif (le motif est obligatoire)", async () => {

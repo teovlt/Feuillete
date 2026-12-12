@@ -132,16 +132,7 @@ export function useCreateNotebook() {
   });
 }
 
-/* ───────────── Courses, signalement ───────────── */
-
-export function useAddToShopping() {
-  const queryClient = useQueryClient();
-  const userId = useUserKey();
-  return useMutation({
-    mutationFn: (input: Parameters<typeof api.addRecipeToShopping>[0]) => api.addRecipeToShopping(input),
-    onSuccess: (list) => queryClient.setQueryData(["shopping", userId], list),
-  });
-}
+/* ───────────── Signalement ───────────── */
 
 export function useReport() {
   return useMutation({ mutationFn: (input: ReportInput) => api.report(input) });

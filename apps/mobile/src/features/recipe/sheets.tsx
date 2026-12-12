@@ -11,10 +11,12 @@ import { Checkbox, Radio } from "@/components/Selection";
 import { BottomSheet } from "@/components/Sheet";
 import { Text } from "@/components/Text";
 import { useToast } from "@/components/Toast";
+import { openRecipeEditor } from "@/features/creation/RecipeEditorScreen";
+import { addRecipeToast, useAddRecipeToList } from "@/features/shopping/hooks";
 import { errorMessage, isOfflineError } from "@/lib/api";
 
 import { formatServings, scaleIngredients, SERVINGS_MAX, SERVINGS_MIN } from "./ingredients";
-import { useAddToShopping, useCreateNotebook, useNotebooks, useReport, useToggleNotebook } from "./queries";
+import { useCreateNotebook, useNotebooks, useReport, useToggleNotebook } from "./queries";
 
 /* ───────────── Ajouter aux courses ───────────── */
 
@@ -34,7 +36,8 @@ export function ShoppingSheet({
   onClose: () => void;
 }) {
   const toast = useToast();
-  const add = useAddToShopping();
+  // Le hook de la liste de courses (lot 6) : ajout fusionné par le serveur, ou mis en file hors ligne.
+  const add = useAddRecipeToList();
   const [servings, setServings] = useState(initialServings);
   const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
   // Les portions de la fiche sont reprises à chaque ouverture.
@@ -62,16 +65,20 @@ export function ShoppingSheet({
         ingredientIds: unchecked.size ? selected.map((i) => i.id) : undefined,
       },
       {
-        onSuccess: () => {
+        onSuccess: (outcome) => {
           onClose();
           setUnchecked(new Set());
-          toast.show({
-            message: "Ajouté à tes courses",
-            detail: `${selected.length} ingrédient${selected.length > 1 ? "s" : ""} pour ${formatServings(servings)}`,
-            variant: "success",
-            actionLabel: "Voir",
-            onAction: () => router.navigate("/shopping"),
-          });
+          toast.show(
+            outcome === "queued"
+              ? addRecipeToast(outcome)
+              : {
+                  message: "Ajouté à tes courses",
+                  detail: `${selected.length} ingrédient${selected.length > 1 ? "s" : ""} pour ${formatServings(servings)}`,
+                  variant: "success",
+                  actionLabel: "Voir",
+                  onAction: () => router.navigate("/shopping"),
+                },
+          );
         },
       },
     );
@@ -319,6 +326,16 @@ export function MoreSheet({
   const canReport = !recipe.viewer.isAuthor;
   return (
     <BottomSheet visible={visible} onClose={onClose} title={recipe.title}>
+      {recipe.viewer.isAuthor ? (
+        <ListRow
+          icon="edit"
+          label="Modifier la recette"
+          onPress={() => {
+            onClose();
+            openRecipeEditor(recipe.id);
+          }}
+        />
+      ) : null}
       <ListRow
         icon="share"
         label="Partager le lien"
