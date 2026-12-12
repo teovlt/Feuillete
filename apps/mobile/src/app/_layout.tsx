@@ -79,6 +79,9 @@ function RootNavigator() {
       {/* L'app, une fois l'onboarding fini. */}
       <Stack.Protected guard={signedIn && onboarded}>
         <Stack.Screen name="(tabs)" />
+        {/* Créer ou modifier une recette (lot 4) : nouvelle recette, ou brouillon / recette par son identifiant. */}
+        <Stack.Screen name="recipe-editor/new" options={{ animation: "slide_from_bottom" }} />
+        <Stack.Screen name="recipe-editor/[id]" options={{ animation: "slide_from_bottom" }} />
         {/* Dans mon frigo (depuis l'accueil et la recherche). */}
         <Stack.Screen name="fridge" options={{ animation: "slide_from_right" }} />
         {/* Fiche recette : provisoire jusqu'au lot 3. */}

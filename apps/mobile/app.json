@@ -32,6 +32,14 @@
       "expo-web-browser",
       "expo-font",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Feuilleté ouvre ta galerie pour ajouter une photo à ta recette.",
+          "cameraPermission": "Feuilleté utilise l'appareil photo pour prendre la photo de ta recette.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-notifications",
         {
           "color": "#C23A22"
