@@ -79,6 +79,10 @@ function RootNavigator() {
       {/* L'app, une fois l'onboarding fini. */}
       <Stack.Protected guard={signedIn && onboarded}>
         <Stack.Screen name="(tabs)" />
+        {/* Dans mon frigo (depuis l'accueil et la recherche). */}
+        <Stack.Screen name="fridge" options={{ animation: "slide_from_right" }} />
+        {/* Fiche recette : provisoire jusqu'au lot 3. */}
+        <Stack.Screen name="recipe/[id]" options={{ animation: "slide_from_right" }} />
       </Stack.Protected>
       {/* Pseudo (après Google), régimes, envies, amis à suivre. */}
       <Stack.Protected guard={signedIn && !onboarded}>

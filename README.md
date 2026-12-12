@@ -102,6 +102,19 @@ selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboar
   à suivre ; chaque étape se passe, « Terminer » enregistre tout (`POST /v1/me/onboarding`).
 - **Permission des notifications** (`notifications-permission`) : écran d'explication, présenté une seule fois, avant
   la demande du système. Le jeton push est envoyé à l'API à chaque ouverture de session (il faut un projet EAS).
+- **Accueil** (`(tabs)/index`) : « Pour toi » (suggestions du moment selon mes régimes, allergies et envies, raccourci
+  « Dans mon frigo », ce que mes amis ont cuisiné, de saison, tendances, puis les dernières recettes publiées à
+  l'infini) et « Amis » (fil des tampons et des publications des comptes suivis, par curseur). Tirer pour rafraîchir,
+  squelettes, états vide, erreur et hors ligne.
+- **Recherche** (`(tabs)/search`) : recettes (plein texte pendant la frappe, filtres en feuille du bas : saison, temps,
+  budget, difficulté, type de plat, régimes, allergènes à exclure, tri) et personnes (avec abonnement). Mes régimes et
+  allergies de l'onboarding sont appliqués d'office, en puces retirables. Sans texte : recherches récentes (gardées sur
+  le téléphone, par compte), frigo, de saison et tendances. `?seasonal=1` et `?mode=people` servent aux liens de
+  l'accueil.
+- **Dans mon frigo** (`fridge`) : saisie libre ou suggestions du référentiel, recettes faisables triées par
+  ingrédients manquants (« Tu as tout », « Il manque : X », « Il manque n ingrédients ») ; le contenu du frigo reste sur
+  le téléphone.
+- **Fiche recette** (`recipe/[id]`) : provisoire (titre, photo, auteur), la vraie fiche arrive au lot 3.
 - **Conditions et confidentialité** (`legal/[doc]`) : résumés provisoires tirés de la spec, à remplacer par les textes
   complets en phase 8.
 

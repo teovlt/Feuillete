@@ -1,6 +1,10 @@
 import {
+  feedItemSchema,
   followResultSchema,
+  forYouSchema,
+  fridgeResultSchema,
   healthSchema,
+  ingredientSuggestionSchema,
   meSchema,
   okSchema,
   type OnboardingInput,
@@ -8,6 +12,9 @@ import {
   personSchema,
   type ProfileUpdate,
   type pushTokenInputSchema,
+  recipeCardSchema,
+  recipeDetailSchema,
+  type RecipeSearchQuery,
 } from "@feuillete/shared";
 import { Platform } from "react-native";
 import { z } from "zod";
@@ -56,7 +63,40 @@ export async function apiRequest<S extends z.ZodType>(method: Method, path: stri
 
 export const apiGet = <S extends z.ZodType>(path: string, schema: S) => apiRequest("GET", path, schema);
 
+/** Le serveur n'a pas pu être joint (pas de réseau, serveur éteint) : on affiche l'état « hors ligne ». */
+export function isOfflineError(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "NETWORK";
+}
+
+/** Message d'une erreur pour l'utilisateur : celui du serveur s'il y en a un. */
+export function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : "Une erreur est survenue.";
+}
+
+type QueryValue = string | number | boolean | readonly string[] | null | undefined;
+
+/**
+ * Chaîne de requête : les valeurs vides sont omises, les listes jointes par des virgules (format des filtres
+ * de /v1/recipes/search). Écrit à la main : URLSearchParams n'est pas complet dans React Native.
+ */
+export function toQueryString(params: Record<string, QueryValue>): string {
+  const parts: string[] = [];
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === "") continue;
+    if (Array.isArray(value)) {
+      if (value.length) parts.push(`${key}=${value.map(encodeURIComponent).join(",")}`);
+      continue;
+    }
+    parts.push(`${key}=${encodeURIComponent(String(value))}`);
+  }
+  return parts.length ? `?${parts.join("&")}` : "";
+}
+
 const peopleSchema = z.object({ items: z.array(personSchema) });
+const recipePageSchema = page(recipeCardSchema);
+const ingredientsSchema = z.object({ items: z.array(ingredientSuggestionSchema) });
+
+type PageParams = { cursor?: string; limit?: number };
 
 export const api = {
   health: () => apiGet("/health", healthSchema),
@@ -68,4 +108,14 @@ export const api = {
   follow: (username: string) => apiRequest("POST", `/v1/users/${encodeURIComponent(username)}/follow`, followResultSchema),
   unfollow: (username: string) => apiRequest("DELETE", `/v1/users/${encodeURIComponent(username)}/follow`, okSchema),
   registerPushToken: (input: z.infer<typeof pushTokenInputSchema>) => apiRequest("POST", "/v1/me/push-tokens", okSchema, input),
+
+  // Découvrir (phase 6, lot 2)
+  forYou: () => apiGet("/v1/feed/for-you", forYouSchema),
+  friendsFeed: ({ cursor, limit = 20 }: PageParams = {}) =>
+    apiGet(`/v1/feed/friends${toQueryString({ cursor, limit })}`, page(feedItemSchema)),
+  searchRecipes: (query: RecipeSearchQuery) =>
+    apiGet(`/v1/recipes/search${toQueryString(query as Record<string, QueryValue>)}`, recipePageSchema),
+  fridge: (have: string[]) => apiRequest("POST", "/v1/recipes/fridge", fridgeResultSchema, { have }),
+  ingredients: (q: string) => apiGet(`/v1/ingredients${toQueryString({ q, limit: 6 })}`, ingredientsSchema),
+  recipe: (id: string) => apiGet(`/v1/recipes/${encodeURIComponent(id)}`, recipeDetailSchema),
 };

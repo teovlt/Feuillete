@@ -108,6 +108,17 @@ export type RecipeStatus = (typeof RECIPE_STATUSES)[number];
 
 export const DISH_TYPES = ["starter", "main", "dessert", "side", "breakfast", "snack", "drink", "sauce", "bread"] as const;
 export type DishType = (typeof DISH_TYPES)[number];
+export const DISH_TYPE_LABELS: Record<DishType, string> = {
+  starter: "Entrée",
+  main: "Plat",
+  dessert: "Dessert",
+  side: "Accompagnement",
+  breakfast: "Petit-déj",
+  snack: "Goûter",
+  drink: "Boisson",
+  sauce: "Sauce",
+  bread: "Pain",
+};
 
 export const DIETS = ["vegetarian", "vegan", "pescatarian", "gluten_free", "lactose_free", "halal", "kosher"] as const;
 export type Diet = (typeof DIETS)[number];

@@ -26,6 +26,8 @@ type Props = {
   stamped?: boolean;
   /** Étiquette de la variante ligne (« Tu as tout », « Il manque : pâte à pain »). */
   badge?: ReactNode;
+  /** Ce que dit le lecteur d'écran de l'étiquette (« il manque : pâte à pain »), ajouté à la fin du libellé. */
+  badgeLabel?: string;
 };
 
 /** Ce que dit le lecteur d'écran d'une carte : tout l'essentiel en une phrase. */
@@ -80,8 +82,8 @@ function Meta({ recipe, withAuthor }: { recipe: RecipeCardData; withAuthor?: boo
 }
 
 /** Carte recette, en trois variantes. Elle prend le type RecipeCard de l'API tel quel. */
-export function RecipeCard({ recipe, variant = "large", onPress, stamped, badge }: Props) {
-  const label = describe(recipe, stamped);
+export function RecipeCard({ recipe, variant = "large", onPress, stamped, badge, badgeLabel }: Props) {
+  const label = badgeLabel ? `${describe(recipe, stamped)}, ${badgeLabel}` : describe(recipe, stamped);
   const { colors } = useTheme();
 
   if (variant === "list") {
