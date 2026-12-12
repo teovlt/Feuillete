@@ -104,7 +104,7 @@ Le fond de tous les écrans est une page de carnet :
 - **Ombre tampon** : décalage de 2 × 3 px, sans flou, couleur encre. Quand on appuie, l'ombre disparaît et l'élément s'enfonce de 2 × 3 px.
 - **Rayons** : 4 (photos), 6 (cartes, boutons, champs), 12 (feuilles du bas), pastille (filtres, compteurs).
 - **Espacements** sur une base de 4 : 4, 8, 12, 16, 20, 24, 32, 48.
-- **Zone tactile** minimale de 44 × 44.
+- **Zone tactile** minimale de 44 × 44, portée à **48 × 48 dp** sur Android en phase 5 (recommandation Android).
 - **Photos** « scotchées » : cadre blanc de 6 px, bande de scotch couleur mie, légère rotation (±3°).
 
 ## 8. Icônes

@@ -67,6 +67,28 @@ pnpm format:check
 La CI GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance tout ça, vérifie que le schéma Drizzle
 n'a pas changé sans migration, construit l'API et exporte le bundle Android.
 
+## Design system
+
+Les jetons de la DA ([`docs/design/tokens.json`](docs/design/tokens.json)) sont branchés sur NativeWind
+(`apps/mobile/tailwind.config.js`, couleurs jour / « Carnet de nuit » par variables CSS) et sur un module TypeScript
+(`apps/mobile/src/theme`) pour les SVG et les animations : `useTheme()` donne le schéma et les couleurs, `ThemeProvider`
+impose un schéma à un sous-arbre, `useAppFonts()` charge Young Serif, Work Sans et Caveat avec expo-font. Après une
+modification des couleurs : `pnpm --filter @feuillete/mobile theme` régénère `src/theme/global.css`.
+
+Les composants sont dans [`apps/mobile/src/components`](apps/mobile/src/components) (un fichier par famille, tout est
+exporté par `@/components`) : texte, icônes, boutons (principal, secondaire, discret, danger, icône, « Tamponner »),
+champs (texte, mot de passe, recherche, zone de texte, compteur), puces et étiquettes, cases, radios, interrupteurs,
+note, avatars, tampon animé et tache de café, cartes recette (grande, ligne, mini), carte du fil, barre du haut avec
+la marque, barre d'onglets, onglets soulignés et segmentés, intercalaires, feuille du bas, dialogue, toasts, états
+vides, squelettes, lignes de courses, d'ingrédient, d'étape avec minuteur, de notification et de réglage, fond carnet.
+Ceux qui affichent des données prennent les types de `packages/shared/src/api.ts`.
+
+**Catalogue** : en dev, ouvre `feuillete://dev/catalogue` (ou le lien « Catalogue du design system (dev) » de
+l'accueil et de l'écran de bienvenue). Il montre chaque composant et ses états, en jour et en nuit. En production,
+toute adresse sous `/dev` renvoie à l'accueil. Accessibilité : cibles de 48 dp, rôles et libellés pour le lecteur
+d'écran, contrastes AA vérifiés par un test (`src/theme/__tests__/tokens.test.ts`), texte qui suit la taille choisie
+dans le téléphone, animations remplacées par un fondu si le téléphone le demande.
+
 ## Base de données
 
 Le schéma est dans [`apps/api/src/db/schema`](apps/api/src/db/schema) (Drizzle, enums tirés de `packages/shared`).

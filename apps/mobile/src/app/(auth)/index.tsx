@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import { Mark } from "@/components/Mark";
 import { Screen } from "@/components/Screen";
 import { Body, Button, Note } from "@/components/ui";
+import { DevCatalogueLink } from "@/dev/DevCatalogueLink";
 
 /** Bienvenue : seul écran avec le logo empilé (règle d'usage de la DA). */
 export default function Welcome() {
@@ -28,6 +29,7 @@ export default function Welcome() {
         <View className="items-center pt-1">
           <Body soft>Gratuit, sans pub.</Body>
         </View>
+        <DevCatalogueLink />
       </View>
     </Screen>
   );
