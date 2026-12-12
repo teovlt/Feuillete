@@ -27,12 +27,14 @@ export class ApiError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    /** Précisions du serveur (champs fautifs d'une validation), telles quelles. */
+    public readonly details?: unknown,
   ) {
     super(message);
   }
 }
 
-type Method = "GET" | "POST" | "PATCH" | "DELETE";
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** Appelle l'API avec la session courante et valide la réponse avec le schéma partagé. */
 export async function apiRequest<S extends z.ZodType>(method: Method, path: string, schema: S, body?: unknown): Promise<z.infer<S>> {
@@ -55,8 +57,8 @@ export async function apiRequest<S extends z.ZodType>(method: Method, path: stri
   }
   const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
-    const err = (json as { error?: { code?: string; message?: string } } | null)?.error;
-    throw new ApiError(res.status, err?.code ?? "HTTP_ERROR", err?.message ?? `Erreur ${res.status}`);
+    const err = (json as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error;
+    throw new ApiError(res.status, err?.code ?? "HTTP_ERROR", err?.message ?? `Erreur ${res.status}`, err?.details);
   }
   return schema.parse(json);
 }

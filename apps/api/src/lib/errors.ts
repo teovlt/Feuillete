@@ -4,6 +4,8 @@ export class HttpError extends Error {
     public readonly statusCode: number,
     public readonly code: string,
     message: string,
+    /** Précisions facultatives (champ fautif…), renvoyées telles quelles dans `error.details`. */
+    public readonly details?: unknown,
   ) {
     super(message);
     this.name = "HttpError";

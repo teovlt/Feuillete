@@ -6,6 +6,7 @@ import {
   okSchema,
   page,
   recipeCardSchema,
+  recipeCreateSchema,
   recipeDetailSchema,
   recipeDraftSchema,
   type RecipeDraftInput,
@@ -37,6 +38,14 @@ import { decodeCursor, iso, isOffsetCursor, paginate } from "../lib/pagination";
 import { forbidden, listedRecipe, notFound, requireVisibleRecipe, visibleRecipe } from "../services/access";
 import { cardFields, currentMonth, selectCards, toCard, writeRecipe } from "../services/recipes";
 import { isAdmin, type RouteOptions, viewerId } from "./_shared";
+
+/** Violation d'unicité Postgres (23505), que l'erreur vienne du pilote ou qu'elle soit enveloppée par Drizzle. */
+function isUniqueViolation(error: unknown): boolean {
+  for (let e: unknown = error, depth = 0; e && depth < 4; e = (e as { cause?: unknown }).cause, depth++) {
+    if ((e as { code?: unknown }).code === "23505") return true;
+  }
+  return false;
+}
 
 const monthQuery = z.object({
   month: z.coerce.number().int().min(1).max(12).optional(),
@@ -144,18 +153,48 @@ export const recipeRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, { d
     if (status === "draft") return body;
     const strict = recipeInputSchema.safeParse(body);
     if (!strict.success) {
-      throw new HttpError(400, "RECIPE_INCOMPLETE", strict.error.issues[0]?.message ?? "Recette incomplète.");
+      // Le chemin de chaque manque (« steps », « ingredients.2.name ») permet à l'app d'afficher l'erreur sous le bon champ.
+      const issues = strict.error.issues.map((i) => ({ path: i.path.map(String), message: i.message }));
+      throw new HttpError(400, "RECIPE_INCOMPLETE", issues[0]?.message ?? "Recette incomplète.", issues);
     }
     return strict.data;
   }
 
   /* ───────────── Créer, modifier, publier, supprimer ───────────── */
 
-  app.post("/recipes", { schema: { body: recipeDraftSchema, response: { 201: recipeDetailSchema } } }, async (request, reply) => {
-    const me = viewerId(request);
-    const id = await writeRecipe(db, me, request.body, { status: "draft" });
-    return reply.status(201).send(await loadDetail(me, id));
-  });
+  /**
+   * Créer un brouillon. Avec un `id` choisi par l'app, la création est idempotente : la rejouer renvoie le
+   * brouillon déjà créé (200) au lieu d'en créer un second ; un identifiant pris par quelqu'un d'autre est refusé.
+   */
+  app.post(
+    "/recipes",
+    { schema: { body: recipeCreateSchema, response: { 200: recipeDetailSchema, 201: recipeDetailSchema } } },
+    async (request, reply) => {
+      const me = viewerId(request);
+      const { id: clientId, ...body } = request.body;
+      const replay = async () => {
+        if (!clientId) return null;
+        const [row] = await db.select({ authorId: recipe.authorId }).from(recipe).where(eq(recipe.id, clientId));
+        if (!row) return null;
+        if (row.authorId !== me) throw new HttpError(409, "RECIPE_ID_TAKEN", "Cet identifiant de recette est déjà utilisé.");
+        return reply.status(200).send(await loadDetail(me, clientId));
+      };
+      const existing = await replay();
+      if (existing) return existing;
+      let id: string;
+      try {
+        id = await writeRecipe(db, me, body, { status: "draft", newId: clientId });
+      } catch (error) {
+        // Deux envois simultanés du même brouillon : le second trouve la recette créée par le premier.
+        if (clientId && isUniqueViolation(error)) {
+          const raced = await replay();
+          if (raced) return raced;
+        }
+        throw error;
+      }
+      return reply.status(201).send(await loadDetail(me, id));
+    },
+  );
 
   app.get("/recipes/:id", { schema: { params: idParamSchema, response: { 200: recipeDetailSchema } } }, (request) =>
     loadDetail(viewerId(request), request.params.id),
