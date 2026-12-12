@@ -3,7 +3,13 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { call, makeApp, newUser, publishRecipe, seedIngredients, signUp, type TestApp, type TestUser } from "./helpers";
 import { testDb } from "./setup";
 
-type ListBody = { aisles: { aisle: string; items: { label: string; quantity: number | null; unit: string | null; checked: boolean; sources: { recipeId: string }[] }[] }[]; total: number };
+type ListBody = {
+  aisles: {
+    aisle: string;
+    items: { label: string; quantity: number | null; unit: string | null; checked: boolean; sources: { recipeId: string }[] }[];
+  }[];
+  total: number;
+};
 const rows = (body: ListBody) => body.aisles.flatMap((a) => a.items.map((i) => [i.label, i.quantity, i.unit, i.sources.length]));
 
 /** Retirer les articles d'une recette (phase 6, lot 6). Le reste de la liste est couvert par kitchen.test.ts. */
