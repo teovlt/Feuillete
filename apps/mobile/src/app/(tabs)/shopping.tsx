@@ -1,5 +1,6 @@
-import { Placeholder } from "@/components/Placeholder";
+import { ShoppingScreen } from "@/features/shopping/ShoppingScreen";
 
+/** Onglet Courses (phase 6, lot 6) : voir src/features/shopping. */
 export default function Shopping() {
-  return <Placeholder note="pense à la crème" title="Liste de courses" description="Liste fusionnée et rangée par rayon : phase 6." />;
+  return <ShoppingScreen />;
 }

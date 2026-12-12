@@ -153,6 +153,59 @@ export const shoppingRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, {
     return list(me);
   });
 
+  /**
+   * Retirer d'un coup les articles venus d'une recette (le « Gratin » ne se fera pas cette semaine). Un article qui
+   * ne vient que d'elle disparaît ; un article fusionné avec d'autres recettes perd seulement sa part
+   * (6 poireaux pour Gratin + Quiche → 3 pour la Quiche). Si sa part ne peut plus être calculée (recette modifiée
+   * ou supprimée, quantité changée à la main), la quantité reste telle quelle et seule l'origine est retirée.
+   * Idempotent : rejouer la demande après une coupure ne retire rien de plus.
+   */
+  app.delete("/shopping/recipes/:id", { schema: { params: idParamSchema, response: { 200: shoppingListSchema } } }, async (request) => {
+    const me = viewerId(request);
+    const recipeId = request.params.id;
+    await db.transaction(async (tx) => {
+      const items = await tx
+        .select()
+        .from(shoppingItem)
+        .where(and(eq(shoppingItem.userId, me), sql`${shoppingItem.sources} @> ${JSON.stringify([{ recipeId }])}::jsonb`));
+      if (!items.length) return;
+
+      // Les lignes de la recette, lues sans contrôle de visibilité : elles ne servent qu'au calcul, rien n'est renvoyé.
+      const [r] = await tx.select({ servings: recipe.servings }).from(recipe).where(eq(recipe.id, recipeId));
+      const lines = r
+        ? await tx.select().from(recipeIngredient).where(eq(recipeIngredient.recipeId, recipeId)).orderBy(asc(recipeIngredient.position))
+        : [];
+      const keyOf = (ingredientId: string | null, label: string) => ingredientId ?? `label:${ingredientKey(label)}`;
+
+      for (const item of items) {
+        const mine = item.sources.filter((s) => s.recipeId === recipeId);
+        const others = item.sources.filter((s) => s.recipeId !== recipeId);
+        if (!others.length) {
+          await tx.delete(shoppingItem).where(eq(shoppingItem.id, item.id));
+          continue;
+        }
+        let amount: { quantity: number | null; unit: Unit | null } = { quantity: item.quantity, unit: item.unit };
+        const line = lines.find((l) => keyOf(l.ingredientId, l.name) === keyOf(item.ingredientId, item.label));
+        if (r && line && line.quantity !== null && line.unit !== null && line.unit !== "to_taste") {
+          for (const source of mine) {
+            const part = scaleQuantity(line.quantity, line.unit, r.servings, source.servings);
+            const rest = part === null ? null : mergeAmounts(amount, { quantity: -part, unit: line.unit });
+            if (rest) amount = rest;
+          }
+        }
+        if (amount.quantity !== null && amount.quantity <= 0.001) {
+          await tx.delete(shoppingItem).where(eq(shoppingItem.id, item.id));
+          continue;
+        }
+        await tx
+          .update(shoppingItem)
+          .set({ quantity: amount.quantity, unit: amount.unit, sources: others })
+          .where(eq(shoppingItem.id, item.id));
+      }
+    });
+    return list(me);
+  });
+
   /** Article ajouté à la main. L'app peut fournir l'identifiant : rejouer l'ajout après une coupure ne crée pas de doublon. */
   app.post(
     "/shopping/items",

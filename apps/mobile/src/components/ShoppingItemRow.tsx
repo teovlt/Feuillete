@@ -11,13 +11,15 @@ type Props = {
   onToggle: (item: ShoppingItem, checked: boolean) => void;
   /** Affiche les recettes d'origine sous l'article (« Gratin · Quiche »). */
   showSources?: boolean;
+  /** Suppression : appui long, ou action « Supprimer » du lecteur d'écran. */
+  onRemove?: (item: ShoppingItem) => void;
 };
 
 /**
  * Ligne de liste de courses cochable. Toute la ligne (48 dp) coche ou décoche ; un article coché est barré et
  * estompé. Le lecteur d'écran lit l'article, la quantité et l'état.
  */
-export function ShoppingItemRow({ item, onToggle, showSources = false }: Props) {
+export function ShoppingItemRow({ item, onToggle, showSources = false, onRemove }: Props) {
   const { colors } = useTheme();
   const amount = formatAmount(item);
   const sources = item.sources.map((s) => s.title).filter(Boolean);
@@ -27,6 +29,10 @@ export function ShoppingItemRow({ item, onToggle, showSources = false }: Props) 
       accessibilityLabel={amount ? `${item.label}, ${amount}` : item.label}
       accessibilityState={{ checked: item.checked }}
       onPress={() => onToggle(item, !item.checked)}
+      onLongPress={onRemove ? () => onRemove(item) : undefined}
+      accessibilityHint={onRemove ? "Appui long pour supprimer" : undefined}
+      accessibilityActions={onRemove ? [{ name: "delete", label: "Supprimer" }] : undefined}
+      onAccessibilityAction={onRemove ? (e) => e.nativeEvent.actionName === "delete" && onRemove(item) : undefined}
       className="min-h-12 flex-row items-center gap-3 py-1.5 active:bg-mie/60"
     >
       <View

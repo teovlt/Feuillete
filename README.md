@@ -141,6 +141,12 @@ selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboar
   envoyées avec leur progression. Le brouillon est gardé en continu sur le téléphone (un fichier JSON par compte dans
   le dossier Documents de l'app, expo-file-system) et synchronisé avec le serveur dès qu'il a un titre ; une recette
   publiée n'est modifiée en ligne qu'à « Enregistrer ». L'onglet liste mes brouillons et mes dernières recettes.
+- **Courses** (`(tabs)/shopping`, code dans `src/features/shopping`) : articles fusionnés et rangés par rayon, recettes
+  d'origine en puces (voir la recette, retirer ses articles d'un coup), cases à cocher, ajout à la main (« 2 l lait »,
+  suggestions du référentiel), suppression par appui long avec « Annuler », vidage des cochés, tout effacer, partage en
+  texte. Hors ligne : la dernière liste et les changements en attente restent sur le téléphone (AsyncStorage, par
+  compte) et partent dans l'ordre au retour du réseau ; un changement refusé par le serveur est annulé à l'écran.
+  La fiche recette ajoute une recette avec `useAddRecipeToList()` (`src/features/shopping/hooks.ts`).
 - **Conditions et confidentialité** (`legal/[doc]`) : résumés provisoires tirés de la spec, à remplacer par les textes
   complets en phase 8.
 
