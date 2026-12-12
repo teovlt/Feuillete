@@ -2,8 +2,14 @@ import { z } from "zod";
 
 import { ALLERGENS, BUDGETS, CRAVINGS, DIETS, DIFFICULTIES, DISH_TYPES, LIMITS, UNITS, VISIBILITIES } from "./constants";
 
+/** Clé d'un fichier envoyé par l'utilisateur via POST /v1/uploads (jamais une URL externe). */
+export const storageKeySchema = z.string().regex(/^u\/[A-Za-z0-9_-]+\/[a-f0-9-]{36}\.webp$/, "Photo invalide.");
+
 /** Email normalisé : espaces retirés et minuscules avant la validation. */
 export const emailSchema = z.string().trim().toLowerCase().pipe(z.email("Adresse email invalide."));
+
+/** Pseudos réservés : routes de l'API (/users/search…), compte officiel et rôles de l'équipe. */
+const RESERVED_USERNAMES = new Set(["search", "suggested", "me", "admin", "api", "feuillete", "support", "moderation", "aide", "help"]);
 
 /** @pseudo : 3 à 24 caractères, minuscules, chiffres, point et tiret bas. */
 export const usernameSchema = z
@@ -11,7 +17,8 @@ export const usernameSchema = z
   .trim()
   .toLowerCase()
   .regex(/^[a-z0-9._]{3,24}$/, "3 à 24 caractères : lettres, chiffres, point ou tiret bas.")
-  .refine((v) => !/^[._]|[._]$/.test(v), "Le pseudo ne peut pas commencer ni finir par un point ou un tiret bas.");
+  .refine((v) => !/^[._]|[._]$/.test(v), "Le pseudo ne peut pas commencer ni finir par un point ou un tiret bas.")
+  .refine((v) => !RESERVED_USERNAMES.has(v), "Ce pseudo est réservé.");
 
 export const passwordSchema = z.string().min(10, "10 caractères minimum.").max(128);
 
@@ -32,25 +39,30 @@ export type SignInInput = z.infer<typeof signInSchema>;
 
 export const ingredientLineSchema = z
   .object({
-    ingredientId: z.uuid().nullable(),
+    ingredientId: z.uuid().nullable().default(null),
     name: z.string().trim().min(1).max(80),
     quantity: z.number().positive().max(100000).nullable(),
     unit: z.enum(UNITS).nullable(),
-    note: z.string().trim().max(120).nullable(),
-    group: z.string().trim().max(60).nullable(),
+    note: z.string().trim().max(120).nullable().default(null),
+    group: z.string().trim().max(60).nullable().default(null),
+    /** Ingrédient principal : décide si la recette est « de saison ». */
+    isMain: z.boolean().default(false),
   })
+  .strict()
   .refine((l) => l.unit !== "to_taste" || l.quantity === null, { message: "« À volonté » n'a pas de quantité.", path: ["quantity"] });
 export type IngredientLineInput = z.infer<typeof ingredientLineSchema>;
 
-export const stepSchema = z.object({
-  text: z.string().trim().min(1).max(LIMITS.stepMax),
-  timerSeconds: z.number().int().positive().max(86400).nullable(),
-  photoKey: z.string().max(300).nullable(),
-});
+export const stepSchema = z
+  .object({
+    text: z.string().trim().min(1).max(LIMITS.stepMax),
+    timerSeconds: z.number().int().positive().max(86400).nullable().default(null),
+    photoKey: storageKeySchema.nullable().default(null),
+  })
+  .strict();
 export type StepInput = z.infer<typeof stepSchema>;
 
-export const recipeInputSchema = z.object({
-  title: z.string().trim().min(3).max(LIMITS.titleMax),
+const recipeFields = {
+  title: z.string().trim().min(3, "3 caractères minimum.").max(LIMITS.titleMax),
   prepMinutes: z.number().int().min(0).max(1440),
   cookMinutes: z.number().int().min(0).max(1440),
   servings: z.number().int().min(1).max(LIMITS.servingsMax),
@@ -60,16 +72,33 @@ export const recipeInputSchema = z.object({
   diets: z.array(z.enum(DIETS)).max(DIETS.length),
   visibility: z.enum(VISIBILITIES),
   tip: z.string().trim().max(LIMITS.tipMax).nullable(),
-  ingredients: z.array(ingredientLineSchema).min(1).max(LIMITS.ingredientsMax),
-  steps: z.array(stepSchema).min(1).max(LIMITS.stepsMax),
-});
+  photos: z.array(storageKeySchema).max(LIMITS.recipePhotos).default([]),
+  ingredients: z.array(ingredientLineSchema).min(1, "Au moins un ingrédient.").max(LIMITS.ingredientsMax),
+  steps: z.array(stepSchema).min(1, "Au moins une étape.").max(LIMITS.stepsMax),
+};
+
+/** Recette complète, exigée pour publier. Les champs inconnus (auteur, notes…) sont refusés. */
+export const recipeInputSchema = z.object(recipeFields).strict();
+
+/** Brouillon enregistré en continu : seul un titre est exigé, les listes peuvent être vides. */
+export const recipeDraftSchema = z
+  .object({
+    ...recipeFields,
+    title: z.string().trim().min(1, "Un titre, même provisoire.").max(LIMITS.titleMax),
+    ingredients: z.array(ingredientLineSchema).max(LIMITS.ingredientsMax),
+    steps: z.array(stepSchema).max(LIMITS.stepsMax),
+  })
+  .strict();
+export type RecipeDraftInput = z.infer<typeof recipeDraftSchema>;
 export type RecipeInput = z.infer<typeof recipeInputSchema>;
 
-export const onboardingSchema = z.object({
-  diets: z.array(z.enum(DIETS)),
-  allergies: z.array(z.enum(ALLERGENS)),
-  cravings: z.array(z.enum(CRAVINGS)),
-});
+export const onboardingSchema = z
+  .object({
+    diets: z.array(z.enum(DIETS)).max(DIETS.length),
+    allergies: z.array(z.enum(ALLERGENS)).max(ALLERGENS.length),
+    cravings: z.array(z.enum(CRAVINGS)).max(CRAVINGS.length),
+  })
+  .strict();
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 
 /** Réponse de GET /health. */
@@ -79,20 +108,3 @@ export const healthSchema = z.object({
   version: z.string(),
 });
 export type Health = z.infer<typeof healthSchema>;
-
-/** Réponse de GET /v1/me. */
-export const meSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  email: z.string(),
-  username: z.string().nullable(),
-  image: z.string().nullable(),
-  role: z.string().nullable(),
-  profile: z.object({
-    bio: z.string().nullable(),
-    city: z.string().nullable(),
-    isPrivate: z.boolean(),
-    onboarded: z.boolean(),
-  }),
-});
-export type Me = z.infer<typeof meSchema>;

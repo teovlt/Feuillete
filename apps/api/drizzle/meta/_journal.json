@@ -15,6 +15,13 @@
       "when": 1797012710613,
       "tag": "0001_init",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797031797197,
+      "tag": "0002_social_recipes",
+      "breakpoints": true
     }
   ]
 }

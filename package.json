@@ -1,7 +1,7 @@
 {
   "name": "feuillete",
   "private": true,
-  "description": "Feuilleté, le carnet de recettes qu'on se passe entre proches (app Android + API).",
+  "description": "Feuillet\u00e9, le carnet de recettes qu'on se passe entre proches (app Android + API).",
   "license": "SEE LICENSE IN LICENSE",
   "packageManager": "pnpm@9.3.0",
   "engines": {
@@ -22,7 +22,8 @@
     "db:generate": "pnpm --filter @feuillete/api db:generate",
     "db:migrate": "pnpm --filter @feuillete/api db:migrate",
     "db:seed": "pnpm --filter @feuillete/api db:seed",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:seed:demo": "pnpm --filter @feuillete/api db:seed:demo"
   },
   "devDependencies": {
     "husky": "^9.1.7",

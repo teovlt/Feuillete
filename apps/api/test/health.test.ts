@@ -1,10 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { type App } from "../src/app";
-import { makeApp } from "./helpers";
+import { makeApp, type TestApp } from "./helpers";
 
 describe("socle HTTP", () => {
-  let app: App;
+  let app: TestApp;
   beforeAll(async () => {
     app = await makeApp();
   });

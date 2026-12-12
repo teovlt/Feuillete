@@ -27,7 +27,8 @@ pnpm install
 cp apps/api/.env.example apps/api/.env   # puis mets un BETTER_AUTH_SECRET (openssl rand -base64 32)
 pnpm db:up                                # Postgres sur le port 5433 (Docker)
 pnpm db:migrate
-pnpm db:seed                              # amorce du référentiel d'ingrédients
+pnpm db:seed                              # référentiel d'ingrédients + 53 recettes du compte @feuillete
+pnpm db:seed:demo                         # facultatif : 4 comptes de démo avec abonnements, tampons, commentaires
 pnpm dev:api                              # API sur http://localhost:4000
 pnpm dev:mobile                           # Metro : ouvre l'app avec Expo Go ou un build de dev
 ```
@@ -36,12 +37,30 @@ Sur un téléphone, l'app joint l'API via l'IP de ton ordinateur (port 4000). Pe
 `BETTER_AUTH_URL` de `apps/api/.env` si tu testes la connexion depuis le téléphone.
 `pnpm --filter @feuillete/mobile web` lance aussi une version web de dev (pratique pour vérifier vite, pas un produit).
 
+Comptes de démo (dev uniquement, refusé en production) : `lea.cuisine`, `malik.mijote`, `camille.patisse` (privé),
+`jo.vege`, emails `<pseudo avec un tiret>@demo.feuillete.app`, mot de passe `feuillete-demo`.
+
+## API
+
+Documentation interactive (OpenAPI) sur http://localhost:4000/docs en dev, générée depuis les schémas Zod de
+`packages/shared/src/api.ts`, qui servent aussi de contrat à l'app. Les routes de l'app sont sous `/v1`, celles de
+l'authentification sous `/api/auth` (Better Auth). Hors `/v1` : `/media/*` (photos), `/r/:id` et `/u/:pseudo` (pages
+de partage avec aperçu), `/compte/supprimer` (exigée par le Play Store), `/.well-known/assetlinks.json`.
+
+Modération : personne ne devient admin tout seul. Pour donner (ou retirer) le rôle :
+
+```bash
+pnpm --filter @feuillete/api admin:grant prenom@exemple.fr
+pnpm --filter @feuillete/api admin:grant prenom@exemple.fr --revoke
+```
+
 ## Vérifier
 
 ```bash
 pnpm lint
 pnpm typecheck
 pnpm test          # tests API sur la base feuillete_test (Postgres de docker compose), paquet partagé, composants mobiles
+                   # test/security.test.ts rejoue une à une les 15 failles de l'audit de l'ancienne app
 pnpm format:check
 ```
 

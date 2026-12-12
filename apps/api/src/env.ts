@@ -21,6 +21,29 @@ const envSchema = z.object({
     ),
   GOOGLE_CLIENT_ID: z.preprocess(emptyToUndefined, z.string().optional()),
   GOOGLE_CLIENT_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
+  /** Dossier des photos envoyées (stockage local ; un stockage objet viendra avec l'hébergement). */
+  UPLOAD_DIR: z.string().default("./uploads"),
+  /** Adresse publique des pages de partage (feuillete.app quand le domaine sera pris). Par défaut l'API elle-même. */
+  SHARE_BASE_URL: z.preprocess(emptyToUndefined, z.url().optional()),
+  /** Emails (mot de passe oublié) : sans clé Resend, ils sont seulement écrits dans les journaux. */
+  MAIL_FROM: z.string().default("Feuilleté <bonjour@feuillete.app>"),
+  RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
+  /** Notifications push (service Expo). Le jeton d'accès est facultatif. */
+  PUSH_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  EXPO_ACCESS_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
+  /** Empreintes SHA-256 du certificat de signature Android, séparées par des virgules (liens qui ouvrent l'app). */
+  ANDROID_CERT_FINGERPRINTS: z
+    .string()
+    .default("")
+    .transform((v) =>
+      v
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
 });
 
 export type Env = z.infer<typeof envSchema>;

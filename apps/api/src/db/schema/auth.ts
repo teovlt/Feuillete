@@ -1,29 +1,38 @@
+import { sql } from "drizzle-orm";
 import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Tables gérées par Better Auth (cœur + plugins « username » et « admin »).
  * Les noms de colonnes suivent la convention snake_case de Drizzle ; Better Auth y accède par les clés TypeScript.
  */
-export const user = pgTable("user", {
-  id: text().primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
-  emailVerified: boolean().notNull().default(false),
-  image: text(),
-  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp({ withTimezone: true })
-    .notNull()
-    .defaultNow()
-    .$onUpdate(() => new Date()),
-  // plugin username
-  username: text().unique(),
-  displayUsername: text(),
-  // plugin admin
-  role: text().default("user"),
-  banned: boolean().default(false),
-  banReason: text(),
-  banExpires: timestamp({ withTimezone: true }),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    email: text().notNull().unique(),
+    emailVerified: boolean().notNull().default(false),
+    image: text(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+    // plugin username
+    username: text().unique(),
+    displayUsername: text(),
+    // plugin admin
+    role: text().default("user"),
+    banned: boolean().default(false),
+    banReason: text(),
+    banExpires: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    // Recherche de personnes par pseudo ou par nom.
+    index("user_username_trgm_idx").using("gin", sql`${t.username} gin_trgm_ops`),
+    index("user_name_trgm_idx").using("gin", sql`lower(${t.name}) gin_trgm_ops`),
+  ],
+);
 
 export const session = pgTable(
   "session",

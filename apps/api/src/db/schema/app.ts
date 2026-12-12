@@ -1,4 +1,11 @@
-import { DEFAULT_NOTIFICATION_PREFS, DEFAULT_PANTRY_STAPLES, type NotificationType } from "@feuillete/shared";
+import {
+  type Allergen,
+  type Craving,
+  DEFAULT_NOTIFICATION_PREFS,
+  DEFAULT_PANTRY_STAPLES,
+  type Diet,
+  type NotificationType,
+} from "@feuillete/shared";
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
@@ -51,14 +58,17 @@ export const profile = pgTable("profile", {
   isPrivate: boolean().notNull().default(false),
   diets: text()
     .array()
+    .$type<Diet[]>()
     .notNull()
     .default(sql`'{}'::text[]`),
   allergies: text()
     .array()
+    .$type<Allergen[]>()
     .notNull()
     .default(sql`'{}'::text[]`),
   cravings: text()
     .array()
+    .$type<Craving[]>()
     .notNull()
     .default(sql`'{}'::text[]`),
   pantryStaples: text()
@@ -79,6 +89,8 @@ export const ingredient = pgTable(
   {
     id: uuid().primaryKey().defaultRandom(),
     name: text().notNull(),
+    /** Clé de rapprochement (ingredientKey de @feuillete/shared) : « Œufs » et « oeuf » se retrouvent. */
+    key: text().notNull(),
     plural: text(),
     aisle: aisleEnum().notNull().default("misc"),
     /** Mois de saison, 1 à 12. Vide = toute l'année. */
@@ -96,10 +108,23 @@ export const ingredient = pgTable(
     createdBy: text().references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
-  (t) => [
-    uniqueIndex("ingredient_name_unique").on(sql`lower(${t.name})`),
-    index("ingredient_name_trgm_idx").using("gin", sql`${t.name} gin_trgm_ops`),
-  ],
+  (t) => [uniqueIndex("ingredient_key_unique").on(t.key), index("ingredient_key_trgm_idx").using("gin", sql`${t.key} gin_trgm_ops`)],
+);
+
+/* ───────────── Photos envoyées ───────────── */
+
+/** Chaque photo envoyée appartient à quelqu'un : on ne peut joindre que les siennes (docs/REFONTE.md §2, faille 3). */
+export const upload = pgTable(
+  "upload",
+  {
+    key: text().primaryKey(),
+    userId: userRef().notNull(),
+    width: integer().notNull(),
+    height: integer().notNull(),
+    bytes: integer().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("upload_user_idx").on(t.userId)],
 );
 
 /* ───────────── Recettes ───────────── */
@@ -123,6 +148,25 @@ export const recipe = pgTable(
       .default(sql`'{}'::text[]`),
     visibility: visibilityEnum().notNull().default("public"),
     status: recipeStatusEnum().notNull().default("draft"),
+    totalMinutes: integer()
+      .notNull()
+      .generatedAlwaysAs(sql`prep_minutes + cook_minutes`),
+    /** Calculés à l'enregistrement depuis le référentiel : mois où les fruits et légumes principaux sont de saison. */
+    seasonMonths: smallint()
+      .array()
+      .notNull()
+      .default(sql`'{}'::smallint[]`),
+    allergens: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** Titre et ingrédients normalisés (sans accents), pour la recherche plein texte. */
+    searchText: text().notNull().default(""),
+    /** Compteurs tenus à jour par l'API : personnes distinctes qui ont tamponné, note moyenne (dernière note de chacun). */
+    stampersCount: integer().notNull().default(0),
+    ratingAvg: numeric({ precision: 3, scale: 2, mode: "number" }),
+    ratingCount: integer().notNull().default(0),
+    commentCount: integer().notNull().default(0),
     /** Masquée par la modération (3 signalements ou décision admin). */
     hiddenAt: timestamp({ withTimezone: true }),
     publishedAt: timestamp({ withTimezone: true }),
@@ -132,7 +176,8 @@ export const recipe = pgTable(
   (t) => [
     index("recipe_author_idx").on(t.authorId, t.createdAt),
     index("recipe_feed_idx").on(t.status, t.visibility, t.publishedAt),
-    index("recipe_title_trgm_idx").using("gin", sql`${t.title} gin_trgm_ops`),
+    index("recipe_search_trgm_idx").using("gin", sql`${t.searchText} gin_trgm_ops`),
+    index("recipe_popular_idx").on(t.stampersCount),
     check("recipe_budget_range", sql`${t.budget} between 1 and 3`),
     check("recipe_servings_range", sql`${t.servings} between 1 and 50`),
     check("recipe_minutes_positive", sql`${t.prepMinutes} >= 0 and ${t.cookMinutes} >= 0`),

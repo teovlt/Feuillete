@@ -7,5 +7,5 @@ export const testEnvSource = {
   BETTER_AUTH_URL: "http://localhost:4000",
   BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-42",
   CORS_ORIGINS: "http://localhost:8081",
-  LOG_LEVEL: "silent",
+  LOG_LEVEL: process.env.TEST_LOG_LEVEL ?? "silent",
 } satisfies NodeJS.ProcessEnv;

@@ -1,13 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { type App } from "../src/app";
 import { follow, recipe, stamp } from "../src/db/schema";
-import { fromApp, makeApp, newUser, signUp } from "./helpers";
+import { fromApp, makeApp, newUser, signUp, type TestApp } from "./helpers";
 import { testDb } from "./setup";
 
 /** Garde-fous posés directement en base, en plus des contrôles applicatifs de la phase 4. */
 describe("contraintes du schéma", () => {
-  let app: App;
+  let app: TestApp;
   beforeAll(async () => {
     app = await makeApp();
   });

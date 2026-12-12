@@ -1,13 +1,12 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { type App } from "../src/app";
 import { account, profile, user } from "../src/db/schema";
-import { cookieHeader, fromApp, makeApp, newUser, signUp } from "./helpers";
+import { cookieHeader, fromApp, makeApp, newUser, signUp, type TestApp } from "./helpers";
 import { testDb } from "./setup";
 
 describe("authentification", () => {
-  let app: App;
+  let app: TestApp;
   beforeAll(async () => {
     app = await makeApp();
   });
