@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import Fridge from "@/app/fridge";
-import RecipePlaceholder from "@/app/recipe/[id]";
 import { missingLabel } from "@/features/discover/fridge";
 import { ApiError, api } from "@/lib/api";
 import { me, recipe } from "@/test/discover";
@@ -15,10 +14,10 @@ jest.mock("expo-router", () => ({
 jest.mock("@/lib/auth-client", () => ({ useSession: () => ({ data: { user: { id: "u1" } } }), signOut: jest.fn() }));
 jest.mock("@/lib/api", () => {
   const actual = jest.requireActual("@/lib/api");
-  return { ...actual, api: { me: jest.fn(), fridge: jest.fn(), ingredients: jest.fn(), recipe: jest.fn() } };
+  return { ...actual, api: { me: jest.fn(), fridge: jest.fn(), ingredients: jest.fn() } };
 });
 
-const mockApi = api as unknown as Record<"me" | "fridge" | "ingredients" | "recipe", jest.Mock>;
+const mockApi = api as unknown as Record<"me" | "fridge" | "ingredients", jest.Mock>;
 const mockRouter = router as unknown as Record<"push", jest.Mock>;
 
 beforeEach(() => {
@@ -93,14 +92,5 @@ describe("Dans mon frigo", () => {
     await fireEvent.changeText(field, "truffe");
     await fireEvent(field, "submitEditing");
     expect(await screen.findByText("Pas de réseau")).toBeOnTheScreen();
-  });
-});
-
-describe("fiche provisoire", () => {
-  it("affiche le titre et annonce le lot 3", async () => {
-    mockApi.recipe.mockResolvedValue({ ...recipe(1, { title: "Gratin de Mamie" }) });
-    await renderScreen(<RecipePlaceholder />);
-    expect(await screen.findByText("Gratin de Mamie")).toBeOnTheScreen();
-    expect(mockApi.recipe).toHaveBeenCalledWith("00000000-0000-4000-8000-000000000001");
   });
 });

@@ -114,7 +114,22 @@ selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboar
 - **Dans mon frigo** (`fridge`) : saisie libre ou suggestions du référentiel, recettes faisables triées par
   ingrédients manquants (« Tu as tout », « Il manque : X », « Il manque n ingrédients ») ; le contenu du frigo reste sur
   le téléphone.
-- **Fiche recette** (`recipe/[id]`) : provisoire (titre, photo, auteur), la vraie fiche arrive au lot 3.
+- **Fiche recette** (`recipe/[id]`) : photo (tamponnée si je l'ai faite), auteur avec « Suivre », temps, difficulté,
+  budget, saison, régimes et allergènes ; portions ajustables (quantités recalculées par le parser partagé),
+  ingrédients par groupe, astuce, étapes avec leurs minuteurs ; « Je l'ai fait ! », marque-page (appui long : carnets),
+  « Ajouter aux courses » (portions et ingrédients à cocher), « Ils l'ont faite », commentaires, partage du lien
+  `/r/:id`, signalement. États chargement, erreur, hors ligne (cache affiché avec un bandeau) et introuvable ou privée
+  (l'API répond 404 dans les deux cas). Brouillon et recette masquée signalés à l'auteur.
+- **Je l'ai fait !** (`recipe/[id]/stamp`, modale) : note, avis, astuce, « Prévenir l'auteur » ; tampon animé et
+  compteur « fait n fois », tache de café à 5. La photo du tampon arrive avec la création (lot 4).
+- **Commentaires** (`recipe/[id]/comments`) : liste à l'infini, réponse à un commentaire, suppression (le mien, ou
+  tout commentaire sur ma recette), signalement.
+- **Mode cuisine** (`recipe/[id]/cook`) : une étape par écran en gros texte, écran toujours allumé (expo-keep-awake),
+  balayage ou boutons pour changer d'étape, ingrédients de l'étape (aux portions choisies sur la fiche). Minuteurs
+  détectés dans le texte : lancer, pause, +1 min, remise à zéro, plusieurs en même temps (bandeau pour y revenir) ;
+  vibration à la fin et notification locale si l'app est en arrière-plan. Le premier minuteur passe par l'écran de
+  permission des notifications. Quitter avec un minuteur en cours ou en cours de recette demande confirmation ; à la
+  fin, « Tu l'as faite ? » mène au tampon.
 - **Conditions et confidentialité** (`legal/[doc]`) : résumés provisoires tirés de la spec, à remplacer par les textes
   complets en phase 8.
 
