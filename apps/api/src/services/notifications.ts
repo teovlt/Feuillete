@@ -1,4 +1,4 @@
-import { type NotificationType } from "@feuillete/shared";
+import { type NotificationType, type PushData } from "@feuillete/shared";
 import { and, eq, gt, isNull, ne, sql } from "drizzle-orm";
 
 import { notification, profile, pushToken, recipe, user } from "../db/schema";
@@ -35,10 +35,14 @@ export function notificationText(type: NotificationType, actor: string | null, r
   }
 }
 
+/** Au-delà de ce nombre de tampons reçus en une heure, les pushs sont regroupés (docs/SPEC.md §8). */
+export const STAMP_PUSHES_PER_HOUR = 3;
+
 /**
  * Crée une notification et envoie le push si la personne l'a activé (docs/SPEC.md §8, « Notifications ») :
- * jamais à soi-même ni entre comptes bloqués ; tampons regroupés au-delà de 3 par heure ;
- * commentaires regroupés par recette (un push par demi-heure tant que les précédents ne sont pas lus).
+ * jamais à soi-même ni entre comptes bloqués ; tampons regroupés au-delà de 3 par heure (le 4ᵉ envoie un seul
+ * push qui les résume, les suivants de l'heure n'en envoient pas) ; commentaires regroupés par recette (un push
+ * par demi-heure tant que les précédents ne sont pas lus). La notification reste toujours dans la liste.
  */
 export async function notify({ db, pusher, env }: Pick<Deps, "db" | "pusher" | "env">, input: NotifyInput) {
   if (input.userId === input.actorId) return;
@@ -62,12 +66,14 @@ export async function notify({ db, pusher, env }: Pick<Deps, "db" | "pusher" | "
 
   const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
   const halfHourAgo = new Date(Date.now() - 30 * 60 * 1000);
+  let stampsThisHour = 0;
   if (input.type === "stamp") {
     const [recent] = await db
       .select({ n: sql<number>`count(*)::int` })
       .from(notification)
       .where(and(eq(notification.userId, input.userId), eq(notification.type, "stamp"), gt(notification.createdAt, hourAgo)));
-    if ((recent?.n ?? 0) > 3) return;
+    stampsThisHour = recent?.n ?? 0;
+    if (stampsThisHour > STAMP_PUSHES_PER_HOUR + 1) return;
   }
   if ((input.type === "comment" || input.type === "reply") && input.recipeId) {
     const [earlier] = await db
@@ -89,15 +95,38 @@ export async function notify({ db, pusher, env }: Pick<Deps, "db" | "pusher" | "
 
   const tokens = await db.select({ token: pushToken.token }).from(pushToken).where(eq(pushToken.userId, input.userId));
   if (!tokens.length) return;
-  const [actor] = await db.select({ name: user.name }).from(user).where(eq(user.id, input.actorId));
+
+  // 4ᵉ tampon de l'heure : un seul push qui résume, et qui ouvre la liste des notifications.
+  if (stampsThisHour > STAMP_PUSHES_PER_HOUR) {
+    const data: PushData = {
+      notificationId: null,
+      type: "stamp",
+      recipeId: null,
+      commentId: null,
+      actorUsername: null,
+      grouped: true,
+    };
+    await pusher.send(
+      tokens.map(({ token }) => ({
+        to: token,
+        title: "Feuilleté",
+        body: `${stampsThisHour} tampons sur tes recettes en une heure !`,
+        data,
+      })),
+    );
+    return;
+  }
+
+  const [actor] = await db.select({ name: user.name, username: user.username }).from(user).where(eq(user.id, input.actorId));
   const [r] = input.recipeId ? await db.select({ title: recipe.title }).from(recipe).where(eq(recipe.id, input.recipeId)) : [];
   const body = notificationText(input.type, actor?.name ?? null, r?.title ?? null);
-  await pusher.send(
-    tokens.map(({ token }) => ({
-      to: token,
-      title: "Feuilleté",
-      body,
-      data: { notificationId: created.id, type: input.type, recipeId: input.recipeId ?? null },
-    })),
-  );
+  const data: PushData = {
+    notificationId: created.id,
+    type: input.type,
+    recipeId: input.recipeId ?? null,
+    commentId: input.commentId ?? null,
+    actorUsername: actor?.username ?? null,
+    grouped: false,
+  };
+  await pusher.send(tokens.map(({ token }) => ({ to: token, title: "Feuilleté", body, data })));
 }

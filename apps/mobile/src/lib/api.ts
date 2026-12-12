@@ -10,6 +10,7 @@ import {
   meSchema,
   myStampedSchema,
   notebookSchema,
+  notificationSchema,
   okSchema,
   type OnboardingInput,
   page,
@@ -119,6 +120,7 @@ const peopleSchema = z.object({ items: z.array(personSchema) });
 const recipePageSchema = page(recipeCardSchema);
 const ingredientsSchema = z.object({ items: z.array(ingredientSuggestionSchema) });
 const notebooksSchema = z.object({ items: z.array(notebookSchema) });
+const unreadCountSchema = z.object({ count: z.number() });
 const id = (value: string) => encodeURIComponent(value);
 
 type PageParams = { cursor?: string; limit?: number };
@@ -186,4 +188,11 @@ export const api = {
   deleteNotebook: (notebookId: string) => apiRequest("DELETE", `/v1/notebooks/${id(notebookId)}`, okSchema),
   notebookRecipes: (notebookId: string, { cursor, limit = 20 }: PageParams = {}) =>
     apiGet(`/v1/notebooks/${id(notebookId)}/recipes${toQueryString({ cursor, limit })}`, recipePageSchema),
+
+  // Notifications (lot 7)
+  notifications: ({ cursor, limit = 30 }: PageParams = {}) =>
+    apiGet(`/v1/notifications${toQueryString({ cursor, limit })}`, page(notificationSchema)),
+  unreadCount: () => apiGet("/v1/notifications/unread-count", unreadCountSchema),
+  /** Marque comme lues les notifications données, ou toutes sans `ids`. */
+  markNotificationsRead: (ids?: string[]) => apiRequest("POST", "/v1/notifications/read", okSchema, ids ? { ids } : {}),
 };

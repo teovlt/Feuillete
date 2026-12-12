@@ -167,13 +167,18 @@ describe("social", () => {
       expect((await call(app, lea, "GET", `/v1/recipes/${id}`)).body).toMatchObject({ stampersCount: 0, ratingAvg: null });
     });
 
-    it("pas plus de 3 pushs de tampons par heure (la notification reste dans la liste)", async () => {
+    it("tampons : 3 pushs par heure, puis un seul push qui les regroupe (les notifications restent dans la liste)", async () => {
       const id = await publishRecipe(app, lea);
       await call(app, lea, "POST", "/v1/me/push-tokens", { token: "ExponentPushToken[lea-test-1]", platform: "android" });
       const others = [malik, jo, await signUp(app, newUser("a")), await signUp(app, newUser("b")), await signUp(app, newUser("c"))];
       for (const who of others) await call(app, who, "POST", `/v1/recipes/${id}/stamps`, {});
       expect((await call(app, lea, "GET", "/v1/notifications")).body.items).toHaveLength(5);
-      expect(app.pusher.sent.length).toBeLessThanOrEqual(3);
+      expect(app.pusher.sent).toHaveLength(4);
+      expect(app.pusher.sent.slice(0, 3).every((m) => m.data?.grouped === false)).toBe(true);
+      expect(app.pusher.sent[3]).toMatchObject({
+        body: "4 tampons sur tes recettes en une heure !",
+        data: { grouped: true, type: "stamp", notificationId: null },
+      });
     });
 
     it("les réglages de notifications coupent le push", async () => {

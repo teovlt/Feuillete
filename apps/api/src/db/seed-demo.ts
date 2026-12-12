@@ -6,7 +6,7 @@ import { logMailer } from "../lib/mailer";
 import { localStorage } from "../lib/storage";
 import { refreshRecipeStats } from "../services/recipes";
 import { createDb } from "./client";
-import { comment, follow, profile, recipe, stamp, user } from "./schema";
+import { comment, follow, notification, profile, recipe, stamp, user } from "./schema";
 import { OFFICIAL_ACCOUNT, seedIngredients, seedOfficialRecipes } from "./seed/content";
 
 /**
@@ -66,6 +66,20 @@ try {
   ];
   for (const [follower, followee, status] of follows)
     await db.insert(follow).values({ followerId: follower, followeeId: followee, status }).onConflictDoNothing();
+  // Les notifications de ces abonnements (sans push), pour que l'écran Notifications ne soit pas vide en démo.
+  if (!(await db.select({ n: sql<number>`count(*)::int` }).from(notification))[0]?.n) {
+    const demo = new Set([lea, malik, camille, jo]);
+    await db.insert(notification).values(
+      follows
+        .filter(([, followee]) => demo.has(followee))
+        .map(([follower, followee, status], i) => ({
+          userId: followee,
+          actorId: follower,
+          type: status === "pending" ? ("follow_request" as const) : ("follow" as const),
+          createdAt: new Date(Date.now() - (i + 1) * 5 * 3_600_000),
+        })),
+    );
+  }
 
   const byTitle = async (title: string) =>
     (

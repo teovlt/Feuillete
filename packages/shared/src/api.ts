@@ -454,6 +454,21 @@ export const notificationSchema = z.object({
 });
 export type AppNotification = z.infer<typeof notificationSchema>;
 
+/**
+ * Données jointes à une notification push : de quoi ouvrir le bon écran quand on la touche (la recette, ses
+ * commentaires, le profil de l'auteur de l'action, les demandes d'abonnement) et la marquer comme lue.
+ * `grouped` : push de regroupement (plus de 3 tampons en une heure), qui ouvre la liste des notifications.
+ */
+export const pushDataSchema = z.object({
+  notificationId: z.uuid().nullable().default(null),
+  type: z.enum(NOTIFICATION_TYPES),
+  recipeId: z.uuid().nullable().default(null),
+  commentId: z.uuid().nullable().default(null),
+  actorUsername: z.string().nullable().default(null),
+  grouped: z.boolean().default(false),
+});
+export type PushData = z.infer<typeof pushDataSchema>;
+
 export const markReadSchema = z.object({ ids: z.array(z.uuid()).max(100).optional() }).strict();
 export const pushTokenInputSchema = z.object({ token: z.string().min(10).max(300), platform: z.enum(["android", "ios", "web"]) }).strict();
 
