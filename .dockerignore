@@ -1,0 +1,17 @@
+# Contexte de build Docker (racine du monorepo) : seulement ce qu'il faut à l'API.
+**/node_modules
+**/dist
+**/.turbo
+**/.expo
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+.husky
+legacy
+docs
+apps/mobile
+apps/api/uploads
+apps/api/test

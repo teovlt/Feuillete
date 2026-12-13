@@ -76,3 +76,40 @@ jobs:
       - name: Export du bundle Android
         working-directory: apps/mobile
         run: pnpm exec expo export --platform android --output-dir dist
+
+  api-image:
+    name: Image Docker de l'API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: feuillete
+          POSTGRES_PASSWORD: feuillete
+          POSTGRES_DB: feuillete
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U feuillete -d feuillete"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construction de l'image (comme sur Dokploy)
+        run: docker build -f apps/api/Dockerfile -t feuillete-api .
+      - name: Démarrage sur une base vide (migrations, données de départ, /health)
+        run: |
+          docker run -d --name api --network host \
+            -e PORT=4000 -e PUSH_ENABLED=false \
+            -e DATABASE_URL=postgres://feuillete:feuillete@localhost:5432/feuillete \
+            -e BETTER_AUTH_URL=http://localhost:4000 \
+            -e BETTER_AUTH_SECRET=ci-secret-ci-secret-ci-secret-ci-secret \
+            feuillete-api
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:4000/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs api
+          exit 1

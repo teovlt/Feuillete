@@ -88,8 +88,8 @@ Les exigences chiffrées sont dans [SPEC.md § 10](SPEC.md#10-exigences-transver
 L'app utilise des modules natifs absents d'Expo Go (keep-awake, notifications, image picker / manipulator,
 file system, network, AsyncStorage) : il faut un **build de dev**.
 
-- Créer `apps/mobile/eas.json` (profils `development`, `preview`, `production`) et lier le projet EAS
-  (`bunx eas-cli` ou `npx eas-cli@latest init`, puis `build --profile development --platform android`).
+- `apps/mobile/eas.json` existe (profils `development`, `preview` en APK, `production`) et `expo-dev-client` est installé :
+  `npx eas-cli@latest init` puis `build --profile development --platform android` (détail dans [DEPLOIEMENT.md](DEPLOIEMENT.md) § 3).
   Ou en local avec Android Studio : `npx expo run:android`.
 - En dev, l'app trouve seule l'API sur l'IP de l'ordinateur qui sert Metro, port 4000 (`src/lib/config.ts`) ;
   pour un build `preview` ou `production`, `EXPO_PUBLIC_API_URL` (voir `apps/mobile/.env.example`).
