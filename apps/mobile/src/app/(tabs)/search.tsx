@@ -237,7 +237,13 @@ function SearchHome({
             <Text variant="label" accessibilityRole="header">
               Recherches récentes
             </Text>
-            <Pressable accessibilityRole="button" onPress={recent.clear} hitSlop={8} className="min-h-12 justify-center">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Effacer les recherches récentes"
+              onPress={recent.clear}
+              hitSlop={8}
+              className="min-h-12 justify-center"
+            >
               <Text variant="bodySmall" tone="tomato" className="font-semibold">
                 Effacer
               </Text>

@@ -1,0 +1,21 @@
+# P5 · Les courses de la semaine : ajout depuis une fiche, liste par rayon, cocher, vider.
+appId: app.feuillete
+name: P5 les courses
+---
+- launchApp
+- runFlow: subflows/sign-in.yaml
+- tapOn: "Gratin de poireaux.*"
+- scrollUntilVisible:
+    element: "Ajouter aux courses"
+- tapOn: "Ajouter aux courses"
+- tapOn: "Ajouter \\d+ ingrédients?"
+- assertVisible: "Ajouté à tes courses"
+- tapOn: "Courses"
+- assertVisible: "Mes courses"
+- tapOn: "Poireaux.*"
+- assertVisible: "Vider les cochés.*"
+- tapOn: "Tout effacer"
+- tapOn:
+    text: "Tout effacer"
+    index: 1
+- assertVisible: "Ta liste est vide"

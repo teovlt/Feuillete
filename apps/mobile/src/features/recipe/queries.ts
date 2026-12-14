@@ -1,8 +1,10 @@
 import { type Comment, type Page, type RecipeDetail, type ReportInput, type StampInput } from "@feuillete/shared";
 import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api } from "@/lib/api";
+import { api, isOfflineError } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
+
+import { dropOffline, keepOffline, offlineRecipe, syncOffline } from "./offline";
 
 /** Les clés commencent par l'id du compte : un changement de compte ne montre jamais les données du précédent. */
 function useUserKey() {
@@ -12,12 +14,25 @@ function useUserKey() {
 
 export const recipeKey = (userId: string | null, id: string) => ["recipes", userId, "detail", id] as const;
 
-/** La fiche complète, avec mon état (enregistrée, fait n fois, abonnement à l'auteur…). Partagée par la fiche, le mode cuisine et « Je l'ai fait ». */
+/**
+ * La fiche complète, avec mon état (enregistrée, fait n fois, abonnement à l'auteur…). Partagée par la fiche, le mode
+ * cuisine et « Je l'ai fait ». Sans réseau, une recette enregistrée est relue depuis le téléphone.
+ */
 export function useRecipe(id: string | undefined) {
   const userId = useUserKey();
   return useQuery({
     queryKey: recipeKey(userId, id ?? ""),
-    queryFn: () => api.recipe(id!),
+    queryFn: async () => {
+      try {
+        const recipe = await api.recipe(id!);
+        void syncOffline(userId!, recipe);
+        return recipe;
+      } catch (error) {
+        const kept = isOfflineError(error) ? await offlineRecipe(userId!, id!) : null;
+        if (kept) return kept;
+        throw error;
+      }
+    },
     enabled: Boolean(id) && userId !== null,
   });
 }
@@ -54,6 +69,11 @@ export function useToggleSave(recipe: RecipeDetail | undefined) {
     },
     onError: (_e, _save, context) => {
       if (context) patch((r) => ({ ...r, viewer: { ...r.viewer, saved: context.before } }));
+    },
+    // Enregistrée : la fiche est gardée sur le téléphone pour la cuisiner sans réseau.
+    onSuccess: (_result, save) => {
+      if (!recipe || !userId) return;
+      void (save ? keepOffline(userId, { ...recipe, viewer: { ...recipe.viewer, saved: true } }) : dropOffline(userId, recipe.id));
     },
     // L'onglet Favoris du profil (lot 5) se recharge.
     onSettled: () => void queryClient.invalidateQueries({ queryKey: ["recipes", userId, "saved"] }),

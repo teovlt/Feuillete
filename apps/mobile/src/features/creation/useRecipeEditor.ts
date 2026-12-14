@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState } from "react-native";
 
+import { dropOffline } from "@/features/recipe/offline";
 import { ApiError, isOfflineError } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 
@@ -321,6 +322,7 @@ export function useRecipeEditor(id: string, mode: "new" | "existing") {
       // La fiche supprimée ne doit pas être relue (404) par l'écran recette encore monté sous l'éditeur.
       const recipeId = current.form.id;
       queryClient.removeQueries({ predicate: (q) => q.queryKey[0] === "recipes" && q.queryKey.includes(recipeId) });
+      if (userId) void dropOffline(userId, recipeId);
       await finish();
       return { ok: true };
     } catch (error) {
@@ -335,7 +337,7 @@ export function useRecipeEditor(id: string, mode: "new" | "existing") {
     } finally {
       setSubmitting(null);
     }
-  }, [finish, queryClient]);
+  }, [finish, queryClient, userId]);
 
   /** Oublier les modifications gardées sur le téléphone et repartir de la version en ligne. */
   const discardLocal = useCallback(async () => {

@@ -20,8 +20,9 @@ import { useShoppingList } from "./hooks";
 import { flatItems, type ListRecipe, recipesOf } from "./list";
 import { AddItemSheet, RecipeChip, RecipeSheet, ShoppingSkeleton, SyncBanner } from "./parts";
 import { type ShoppingOp } from "./list";
+import { locale } from "@/lib/i18n";
 
-const capitalizeFirst = (s: string) => s.charAt(0).toLocaleUpperCase("fr") + s.slice(1);
+const capitalizeFirst = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
 /** Message quand le serveur refuse un changement : l'écran est déjà revenu à l'état confirmé. */

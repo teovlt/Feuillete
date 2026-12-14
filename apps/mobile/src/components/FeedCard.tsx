@@ -40,7 +40,14 @@ export function FeedCard({ item, onPress, onUserPress, now }: Props) {
       className="gap-3 p-3.5"
     >
       <View className="flex-row items-center gap-2.5">
-        <Pressable onPress={onUserPress} disabled={!onUserPress} hitSlop={6} testID="feed-card-user">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Profil de ${item.user.name}`}
+          onPress={onUserPress}
+          disabled={!onUserPress}
+          hitSlop={6}
+          testID="feed-card-user"
+        >
           <Avatar user={item.user} size={36} />
         </Pressable>
         <View className="flex-1">

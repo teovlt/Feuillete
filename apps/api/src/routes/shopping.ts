@@ -3,6 +3,7 @@ import {
   AISLES,
   idParamSchema,
   ingredientKey,
+  isPantryStaple,
   mergeAmounts,
   okSchema,
   readableAmount,
@@ -99,12 +100,8 @@ export const shoppingRoutes: FastifyPluginAsyncZod<RouteOptions> = async (app, {
     let wanted = lines;
     if (!ingredientIds) {
       const [p] = await db.select({ staples: profile.pantryStaples }).from(profile).where(eq(profile.userId, me));
-      const staples = (p?.staples ?? []).map(ingredientKey);
-      const isStaple = (name: string) => {
-        const key = ingredientKey(name);
-        return staples.some((s) => key === s || key.startsWith(`${s} `));
-      };
-      wanted = lines.filter(({ line }) => !isStaple(line.name));
+      const staples = p?.staples ?? [];
+      wanted = lines.filter(({ line }) => !isPantryStaple(line.name, staples));
     }
 
     await db.transaction(async (tx) => {

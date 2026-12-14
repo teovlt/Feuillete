@@ -15,6 +15,7 @@ import { useTheme } from "@/theme";
 
 import { type ListRecipe } from "./list";
 import { type NewItem } from "./store";
+import { locale } from "@/lib/i18n";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`;
 
@@ -98,9 +99,9 @@ export function AddItemSheet({ visible, onClose, onAdd }: AddItemSheetProps) {
   const name = useDebouncedValue(parsed.name.trim(), 250);
   const suggestions = useIngredientSuggestions(name);
   const amount = formatAmount(parsed);
-  const lower = parsed.name.trim().toLocaleLowerCase("fr");
+  const lower = parsed.name.trim().toLocaleLowerCase(locale);
   const match = suggestions.data?.items.find(
-    (s) => s.name.toLocaleLowerCase("fr") === lower || s.plural?.toLocaleLowerCase("fr") === lower,
+    (s) => s.name.toLocaleLowerCase(locale) === lower || s.plural?.toLocaleLowerCase(locale) === lower,
   );
   const proposals = lower ? (suggestions.data?.items ?? []).filter((s) => s !== match).slice(0, 4) : [];
 
@@ -123,7 +124,7 @@ export function AddItemSheet({ visible, onClose, onAdd }: AddItemSheetProps) {
       return;
     }
     onAdd({ label: check.data.label, quantity: check.data.quantity, unit: check.data.unit, aisle: match?.aisle });
-    setAdded(check.data.label.charAt(0).toLocaleUpperCase("fr") + check.data.label.slice(1));
+    setAdded(check.data.label.charAt(0).toLocaleUpperCase(locale) + check.data.label.slice(1));
     setInput("");
     setError(null);
     field.current?.focus();

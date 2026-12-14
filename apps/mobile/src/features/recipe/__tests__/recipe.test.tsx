@@ -1,9 +1,12 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { Share } from "react-native";
 
 import RecipeScreen from "@/app/recipe/[id]/index";
 import { ApiError, api } from "@/lib/api";
+import { keepOffline, offlineRecipe } from "@/features/recipe/offline";
+import { me } from "@/test/discover";
 import { renderScreen } from "@/test/render";
 import { RECIPE_ID, recipeDetail, stampOf } from "@/test/recipe";
 
@@ -37,6 +40,7 @@ jest.mock("@/lib/api", () => {
       removeFromNotebook: jest.fn(),
       createNotebook: jest.fn(),
       report: jest.fn(),
+      me: jest.fn(),
     },
   };
 });
@@ -52,12 +56,14 @@ type Fn =
   | "addToNotebook"
   | "removeFromNotebook"
   | "createNotebook"
-  | "report";
+  | "report"
+  | "me";
 const mockApi = api as unknown as Record<Fn, jest.Mock>;
 const mockRouter = router as unknown as Record<"push" | "navigate" | "back", jest.Mock>;
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
+  await AsyncStorage.clear();
   mockApi.recipe.mockResolvedValue(recipeDetail());
   mockApi.recipeStamps.mockResolvedValue({ items: [stampOf(1, { comment: "Je le refais dimanche" })], nextCursor: null });
   mockApi.saveRecipe.mockResolvedValue({ ok: true });
@@ -68,6 +74,7 @@ beforeEach(() => {
   });
   mockApi.addToNotebook.mockResolvedValue({ ok: true });
   mockAddRecipe.mockResolvedValue("added");
+  mockApi.me.mockResolvedValue(me({ pantryStaples: [] }));
 });
 
 describe("Fiche recette", () => {
@@ -122,6 +129,26 @@ describe("Fiche recette", () => {
     // Refusé (pas de réseau) : le marque-page revient, et on le dit.
     expect(await screen.findByText("Impossible de joindre le serveur.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Retirer de mes favoris" })).toBeOnTheScreen();
+  });
+
+  it("le marque-page garde la fiche sur le téléphone", async () => {
+    await renderScreen(<RecipeScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Enregistrer dans mes favoris" }));
+    await waitFor(async () => expect(await offlineRecipe("u1", RECIPE_ID)).not.toBeNull());
+  });
+
+  it("une recette enregistrée s'ouvre sans réseau", async () => {
+    await keepOffline("u1", recipeDetail({}, { saved: true }));
+    mockApi.recipe.mockRejectedValue(new ApiError(0, "NETWORK", "Impossible de joindre le serveur."));
+    await renderScreen(<RecipeScreen />);
+    expect(await screen.findByText(recipeDetail().title)).toBeOnTheScreen();
+  });
+
+  it("sans réseau, une recette jamais enregistrée affiche l'erreur", async () => {
+    mockApi.recipe.mockRejectedValue(new ApiError(0, "NETWORK", "Impossible de joindre le serveur."));
+    await renderScreen(<RecipeScreen />);
+    expect(await screen.findByText(/réseau|joindre/i)).toBeOnTheScreen();
+    expect(screen.queryByText(recipeDetail().title)).toBeNull();
   });
 
   it("range la recette dans un carnet depuis le menu ⋯", async () => {
@@ -183,6 +210,21 @@ describe("Fiche recette", () => {
         .map((i) => i.id),
     });
     expect(await screen.findByText("Ajouté à tes courses")).toBeOnTheScreen();
+  });
+
+  it("les ingrédients de base sont décochés d'office, et ajoutés si on les recoche", async () => {
+    mockApi.me.mockResolvedValue(me({ pantryStaples: ["sel", "beurre"] }));
+    await renderScreen(<RecipeScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Ajouter aux courses" }));
+    const lines = recipeDetail().ingredients;
+    await waitFor(() => expect(screen.getByRole("button", { name: `Ajouter ${lines.length - 2} ingrédients` })).toBeOnTheScreen());
+    expect(screen.getByRole("checkbox", { name: "à volonté sel" })).not.toBeChecked();
+
+    await fireEvent.press(screen.getByRole("checkbox", { name: "à volonté sel" }));
+    await fireEvent.press(screen.getByRole("button", { name: `Ajouter ${lines.length - 1} ingrédients` }));
+    expect(mockAddRecipe).toHaveBeenCalledWith(
+      expect.objectContaining({ ingredientIds: lines.filter((i) => i.name !== "beurre").map((i) => i.id) }),
+    );
   });
 
   it("sans réseau, l'ajout aux courses est gardé pour plus tard", async () => {

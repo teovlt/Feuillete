@@ -4,7 +4,7 @@ import { loadEnv } from "./env";
 
 const env = loadEnv();
 const { db, client } = createDb(env.DATABASE_URL);
-const app = await buildApp({ env, db });
+const app = await buildApp({ env, db, scheduleJobs: true });
 
 const shutdown = async (signal: string) => {
   app.log.info(`${signal} reçu, arrêt en cours`);

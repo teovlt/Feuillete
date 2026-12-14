@@ -27,6 +27,18 @@ export function ingredientKey(value: string): string {
     .join(" ");
 }
 
+/**
+ * L'ingrédient fait partie de ce que la personne a toujours chez elle (sel, huile…) : laissé de côté des courses.
+ * « huile d'olive » est couverte par « huile », « sel fin » par « sel ».
+ */
+export function isPantryStaple(name: string, staples: readonly string[]): boolean {
+  const key = ingredientKey(name);
+  return staples.some((staple) => {
+    const s = ingredientKey(staple);
+    return s.length > 0 && (key === s || key.startsWith(`${s} `));
+  });
+}
+
 const STOP_WORDS = new Set([
   "de",
   "du",

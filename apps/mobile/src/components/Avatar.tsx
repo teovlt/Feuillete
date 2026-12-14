@@ -1,5 +1,6 @@
 import { type UserSummary } from "@feuillete/shared";
-import { Image, View } from "react-native";
+import { Image } from "expo-image";
+import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 import { initials } from "@/lib/format";
@@ -38,7 +39,7 @@ export function Avatar({ user, size = 40, cookedToday = false, label }: Props) {
     : { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const };
 
   const face = user.image ? (
-    <Image source={{ uri: user.image }} style={{ width: size, height: size, borderRadius: size / 2 }} />
+    <Image source={{ uri: user.image }} style={{ width: size, height: size, borderRadius: size / 2 }} cachePolicy="memory-disk" />
   ) : (
     <Text variant="subtitle" style={{ fontSize: Math.round(size * 0.36), lineHeight: Math.round(size * 0.44) }} maxFontSizeMultiplier={1}>
       {initials(user.name)}

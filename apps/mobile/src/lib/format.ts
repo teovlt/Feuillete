@@ -1,4 +1,5 @@
 /** Petits formats d'affichage partagés par les composants (français, tutoiement). */
+import { formatNumber, intlLocale, t } from "./i18n";
 
 /** 45 → « 45 min » ; 75 → « 1 h 15 » ; 120 → « 2 h ». */
 export function formatDuration(minutes: number): string {
@@ -47,7 +48,7 @@ export const BUDGET_LABELS: Record<number, string> = { 1: "pas cher", 2: "budget
 
 /** 4.75 → « 4,8 ». */
 export function formatRating(value: number): string {
-  return value.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace(".", ",");
+  return formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 /** « Léa Martin » → « LM » ; « @jo » → « J ». */
@@ -61,19 +62,19 @@ export function initials(name: string): string {
 export function relativeTime(iso: string, now: Date = new Date()): string {
   const diff = Math.max(0, now.getTime() - new Date(iso).getTime());
   const min = Math.floor(diff / 60_000);
-  if (min < 1) return "à l'instant";
-  if (min < 60) return `il y a ${min} min`;
+  if (min < 1) return t("time.justNow");
+  if (min < 60) return t("time.minutesAgo", { n: min });
   const h = Math.floor(min / 60);
-  if (h < 24) return `il y a ${h} h`;
+  if (h < 24) return t("time.hoursAgo", { n: h });
   const d = Math.floor(h / 24);
-  if (d === 1) return "hier";
-  if (d < 7) return `il y a ${d} j`;
-  return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  if (d === 1) return t("time.yesterday");
+  if (d < 7) return t("time.daysAgo", { n: d });
+  return new Date(iso).toLocaleDateString(intlLocale, { day: "numeric", month: "short" });
 }
 
 /** « 1 personne », « 128 personnes ». */
 export function plural(n: number, one: string, many: string): string {
-  return `${n.toLocaleString("fr-FR")} ${n > 1 ? many : one}`;
+  return `${formatNumber(n)} ${n > 1 ? many : one}`;
 }
 
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];

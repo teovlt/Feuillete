@@ -10,7 +10,9 @@ Il rassemble l'état du projet au 12/12/2026, l'installation de zéro et le plan
 - Phases 0 à 6 faites (détail dans [REFONTE.md § 7](REFONTE.md#7-roadmap-par-phases-validation-à-chaque-étape)).
   La phase 6 (tous les écrans, en 7 lots) a été testée de bout en bout en web sur la vraie API.
 - CI GitHub Actions verte sur le dernier commit : lint, types, tests (273 mobile, 51 partagés, 111 API),
-  build de l'API, export du bundle Android, contrôle des migrations Drizzle, `expo-doctor`.
+  build de l'API, export du bundle Android, contrôle des migrations Drizzle, `expo-doctor`, image Docker de l'API.
+- Déploiement : API sur Dokploy et APK de test avec EAS, pas à pas dans [DEPLOIEMENT.md](DEPLOIEMENT.md).
+- Phase 7 : construite le 14/12/2026, détail et restes au § 4.
 - **Jamais lancée sur un vrai téléphone Android** : c'est le premier chantier de la phase 7.
 
 Documents de référence :
@@ -98,40 +100,63 @@ file system, network, AsyncStorage) : il faut un **build de dev**.
   frigo, fiche, mode cuisine (écran allumé, minuteurs, notification), Je l'ai fait, création avec photos,
   profil, courses, notifications.
 
+> **Avancement au 14/12/2026** (phase 7 construite sur cet ordinateur, en attente de validation) : chaque
+> sous-partie ci-dessous dit ce qui est fait et ce qui reste. Tests : 290 mobile, 53 partagés, 115 API.
+
 ### 4.2 Tests de bout en bout Maestro
 
 Scénarios demandés par la spec : **P1** premier lancement, **P3** cuisiner une recette, **P4** publier une recette,
-**P5** les courses de la semaine. À lancer sur le build de dev, puis à brancher dans la CI si possible.
+**P5** les courses de la semaine.
+Fait : les quatre scénarios sont écrits dans `apps/mobile/.maestro/` (mode d'emploi dans son README).
+Reste : les faire passer une première fois sur un téléphone ou un émulateur (aucun n'était disponible ici)
+et ajuster les libellés, puis les brancher dans la CI si possible.
 
 ### 4.3 Accessibilité
 
 Contraste AA, libellés lecteur d'écran sur toutes les icônes, zones tactiles de 44 px, texte agrandi jusqu'à ×1,3,
 réduction des animations respectée. À vérifier avec TalkBack sur le téléphone.
 Note : sur la version web, `accessibilityState` (case cochée…) ne devient pas `aria-checked` ; sur Android il marche.
+Fait : audit du code. Contraste AA tenu (seuls les états pressé ou désactivé et le décor sont en dessous de 4,5:1),
+zones tactiles de 44 px, animations qui suivent « réduire les animations » (le fondu des photos aussi). Trois boutons
+avaient un libellé ambigu ou absent (avatar du fil, « Effacer » de la recherche, « Tout retirer » du frigo) : corrigés.
+Reste : un passage avec TalkBack et le texte agrandi sur le téléphone.
 
 ### 4.4 Performance
 
 Démarrage à froid sous 2 s sur un milieu de gamme, fil à 60 i/s, images compressées avant l'envoi (déjà : 1600 px, WebP).
 Mesurer sur un build `preview` (pas en dev).
+Fait : photos et avatars passent par `expo-image` (cache mémoire et disque, fondu court).
+Reste : les mesures sur le téléphone (démarrage à froid, défilement du fil).
 
 ### 4.5 Hors ligne
 
 La spec veut recettes enregistrées, liste de courses et brouillons stockés localement et synchronisés au retour du réseau.
 Déjà fait : brouillons (téléphone + synchro), liste de courses (file d'attente hors ligne).
-Reste : **recettes enregistrées gardées durablement hors ligne** (aujourd'hui, seulement le cache des requêtes).
+Fait : **recettes enregistrées gardées sur le téléphone** (`features/recipe/offline.ts`, 100 au plus par compte).
+Une fiche est gardée quand on l'enregistre ou qu'on l'ouvre enregistrée, et les favoris manquants (enregistrés sur un
+autre téléphone) sont récupérés en fond à l'ouverture des Favoris. Sans réseau, la fiche et la liste des Favoris
+viennent de cette copie. Mon compte (`/v1/me`) est gardé aussi : ouverte sans réseau, l'app ne bloque plus sur
+« Impossible d'ouvrir ton carnet ». La déconnexion efface ces copies. Les photos restent dans le cache d'`expo-image`.
+Reste : vérifier sur le téléphone en mode avion (la version web ne garde pas la session sans réseau).
 
 ### 4.6 i18n
 
 Français au lancement, l'app doit être prête pour l'anglais : sortir les textes dans des fichiers de traduction.
+Fait : le mécanisme (`src/lib/i18n.ts` + `src/lib/messages/fr.ts`, langue du téléphone avec `expo-localization`,
+repli sur le français, `t("clé", { valeur })` typé). Dates, nombres, tri et majuscules suivent la langue choisie
+(plus de `"fr-FR"` écrit en dur), et l'API reçoit `accept-language`. Déjà sortis : onglets, erreurs réseau, dates relatives.
+Reste : sortir le reste des textes des écrans (environ 1 500 chaînes), écran par écran, puis écrire `en.ts`.
 
 ### 4.7 Restes des lots de la phase 6
 
 - Vraie réception des pushs : build EAS + identifiants FCM (le serveur envoie déjà via Expo).
 - Notification de minuteur en cours quand l'app est en arrière-plan : demande un service au premier plan.
-- Suggestion du soir : le réglage existe, l'envoi automatique quotidien (tâche planifiée côté API) reste à faire.
+- ~~Suggestion du soir~~ : fait. L'API envoie chaque soir entre 17 h 30 et 20 h (heure de Paris) une recette
+  à qui a gardé le réglage (`services/evening.ts`, une par jour au plus, régimes, allergies et blocages respectés,
+  de saison d'abord). Ne tourne que si `PUSH_ENABLED=true`.
 - Textes légaux complets (conditions, confidentialité) : nécessaires avant la phase 8.
-- Feuille « Ajouter aux courses » : le bouton annonce aussi le sel, le poivre… qui ne sont pas ajoutés
-  (« Ajouter 8 ingrédients » pour 6 articles réellement ajoutés).
+- ~~Feuille « Ajouter aux courses »~~ : fait. Les ingrédients de base (sel, poivre…) y sont décochés d'office,
+  le bouton compte juste, et on peut les recocher pour les ajouter quand même.
 
 Ensuite, phase 8 (Release) : fiche Play Store, confidentialité, test fermé (12 testeurs pendant 14 jours), production.
 

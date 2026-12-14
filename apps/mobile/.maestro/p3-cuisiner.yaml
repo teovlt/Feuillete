@@ -1,0 +1,32 @@
+# P3 · Cuisiner une recette : recherche, fiche, mode cuisine étape par étape, « Je l'ai fait » puis le tampon.
+appId: app.feuillete
+name: P3 cuisiner une recette
+---
+- launchApp
+- runFlow: subflows/sign-in.yaml
+- tapOn: "Rechercher"
+- tapOn: "Que chercher"
+- inputText: "poireau"
+- pressKey: Enter
+- tapOn: "Gratin de poireaux.*"
+- assertVisible: "Lancer le mode cuisine"
+- tapOn: "Lancer le mode cuisine"
+# Notification des minuteurs : la première fois, l'app explique avant de demander.
+- runFlow:
+    when:
+      visible: "Plus tard"
+    commands:
+      - tapOn: "Plus tard"
+- assertVisible: "Étape 1 sur .*"
+- repeat:
+    while:
+      notVisible: "Terminer"
+    commands:
+      - tapOn: "Suivant"
+- tapOn: "Terminer"
+- tapOn: "Je l'ai fait !"
+- tapOn: "Tamponner"
+- extendedWaitUntil:
+    visible: "Recette tamponnée"
+    timeout: 15000
+- tapOn: "Revenir à la recette"

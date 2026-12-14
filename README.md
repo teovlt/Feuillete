@@ -83,6 +83,12 @@ pnpm format:check
 La CI GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) lance tout ça, vérifie que le schéma Drizzle
 n'a pas changé sans migration, construit l'API et exporte le bundle Android.
 
+Les parcours P1, P3, P4 et P5 de la spec ont aussi leurs scénarios Maestro, à lancer sur un téléphone ou un émulateur :
+[apps/mobile/.maestro/README.md](apps/mobile/.maestro/README.md).
+
+Les textes de l'app passent peu à peu par `t()` ([src/lib/i18n.ts](apps/mobile/src/lib/i18n.ts), catalogue
+`src/lib/messages/fr.ts`) : un nouveau texte va dans le catalogue, pas en dur dans l'écran.
+
 ## Design system
 
 Les jetons de la DA ([`docs/design/tokens.json`](docs/design/tokens.json)) sont branchés sur NativeWind
@@ -139,7 +145,9 @@ selon la session : sans compte → `(auth)`, compte sans onboarding → `(onboar
   ingrédients par groupe, astuce, étapes avec leurs minuteurs ; « Je l'ai fait ! », marque-page (appui long : carnets),
   « Ajouter aux courses » (portions et ingrédients à cocher), « Ils l'ont faite », commentaires, partage du lien
   `/r/:id`, signalement. États chargement, erreur, hors ligne (cache affiché avec un bandeau) et introuvable ou privée
-  (l'API répond 404 dans les deux cas). Brouillon et recette masquée signalés à l'auteur.
+  (l'API répond 404 dans les deux cas). Brouillon et recette masquée signalés à l'auteur. Les recettes enregistrées
+  sont gardées sur le téléphone (AsyncStorage, par compte, effacées à la déconnexion) et s'ouvrent sans réseau ;
+  dans « Ajouter aux courses », les ingrédients de base (Réglages) sont décochés d'office.
 - **Je l'ai fait !** (`recipe/[id]/stamp`, modale) : note, avis, astuce, « Prévenir l'auteur » ; tampon animé et
   compteur « fait n fois », tache de café à 5. La photo du tampon arrive avec la création (lot 4).
 - **Commentaires** (`recipe/[id]/comments`) : liste à l'infini, réponse à un commentaire, suppression (le mien, ou

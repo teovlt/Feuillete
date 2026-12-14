@@ -31,7 +31,7 @@ export function notificationText(type: NotificationType, actor: string | null, r
     case "timer":
       return "Ton minuteur est terminé";
     case "evening_suggestion":
-      return "Une idée pour ce soir ?";
+      return recipeTitle ? `Une idée pour ce soir :${title}` : "Une idée pour ce soir ?";
   }
 }
 

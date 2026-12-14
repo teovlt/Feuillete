@@ -1,4 +1,4 @@
-import { formatAmount, type RecipeDetail, REPORT_REASONS, type ReportInput, type ReportReason } from "@feuillete/shared";
+import { formatAmount, isPantryStaple, type RecipeDetail, REPORT_REASONS, type ReportInput, type ReportReason } from "@feuillete/shared";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Share, View } from "react-native";
@@ -14,6 +14,7 @@ import { useToast } from "@/components/Toast";
 import { openRecipeEditor } from "@/features/creation/RecipeEditorScreen";
 import { addRecipeToast, useAddRecipeToList } from "@/features/shopping/hooks";
 import { errorMessage, isOfflineError } from "@/lib/api";
+import { useMe } from "@/lib/me";
 
 import { formatServings, scaleIngredients, SERVINGS_MAX, SERVINGS_MIN } from "./ingredients";
 import { useCreateNotebook, useNotebooks, useReport, useToggleNotebook } from "./queries";
@@ -21,8 +22,9 @@ import { useCreateNotebook, useNotebooks, useReport, useToggleNotebook } from ".
 /* ───────────── Ajouter aux courses ───────────── */
 
 /**
- * « Ajouter aux courses » (docs/SPEC.md, écran 24) : les portions, puis les ingrédients à cocher (tous par
- * défaut, on décoche ce qu'on a déjà). Le serveur fusionne avec la liste existante.
+ * « Ajouter aux courses » (docs/SPEC.md, écran 24) : les portions, puis les ingrédients à cocher. Tout est coché
+ * sauf les ingrédients de base de la personne (sel, huile… réglables), et on décoche ce qu'on a déjà.
+ * Le serveur fusionne avec la liste existante.
  */
 export function ShoppingSheet({
   recipe,
@@ -39,7 +41,9 @@ export function ShoppingSheet({
   // Le hook de la liste de courses (lot 6) : ajout fusionné par le serveur, ou mis en file hors ligne.
   const add = useAddRecipeToList();
   const [servings, setServings] = useState(initialServings);
-  const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
+  const staples = useMe().data?.preferences.pantryStaples ?? [];
+  // Ce que la personne a coché ou décoché à la main ; le reste suit la règle des ingrédients de base.
+  const [picked, setPicked] = useState<Map<string, boolean>>(new Map());
   // Les portions de la fiche sont reprises à chaque ouverture.
   const [openedWith, setOpenedWith] = useState<number | null>(null);
   if (visible && openedWith !== initialServings) {
@@ -47,27 +51,23 @@ export function ShoppingSheet({
     setServings(initialServings);
   }
   const lines = scaleIngredients(recipe.ingredients, recipe.servings, servings);
-  const selected = lines.filter((i) => !unchecked.has(i.id));
+  const isChecked = (i: (typeof lines)[number]) => picked.get(i.id) ?? !isPantryStaple(i.name, staples);
+  const selected = lines.filter(isChecked);
 
-  const toggle = (id: string) =>
-    setUnchecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const toggle = (i: (typeof lines)[number]) => setPicked((prev) => new Map(prev).set(i.id, !isChecked(i)));
 
   function submit() {
     add.mutate(
       {
         recipeId: recipe.id,
         servings,
-        ingredientIds: unchecked.size ? selected.map((i) => i.id) : undefined,
+        // Toujours la sélection exacte : un ingrédient de base recoché à la main doit être ajouté.
+        ingredientIds: selected.map((i) => i.id),
       },
       {
         onSuccess: (outcome) => {
           onClose();
-          setUnchecked(new Set());
+          setPicked(new Map());
           toast.show(
             outcome === "queued"
               ? addRecipeToast(outcome)
@@ -111,19 +111,12 @@ export function ShoppingSheet({
         <Stepper label="Portions" value={servings} onChange={setServings} min={SERVINGS_MIN} max={SERVINGS_MAX} format={formatServings} />
       </View>
       <Text variant="bodySmall" tone="soft">
-        Décoche ce que tu as déjà.
+        Décoche ce que tu as déjà. Tes ingrédients de base sont décochés d'office.
       </Text>
       <ScrollView style={{ maxHeight: 320 }}>
         {lines.map((i) => {
           const amount = formatAmount(i);
-          return (
-            <Checkbox
-              key={i.id}
-              checked={!unchecked.has(i.id)}
-              onChange={() => toggle(i.id)}
-              label={amount ? `${amount} ${i.name}` : i.name}
-            />
-          );
+          return <Checkbox key={i.id} checked={isChecked(i)} onChange={() => toggle(i)} label={amount ? `${amount} ${i.name}` : i.name} />;
         })}
       </ScrollView>
     </BottomSheet>

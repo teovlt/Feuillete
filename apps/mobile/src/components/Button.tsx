@@ -9,6 +9,7 @@ import { Icon, type IconName } from "./Icon";
 import { Loader } from "./Loader";
 import { Mark } from "./Mark";
 import { Text } from "./Text";
+import { formatNumber } from "@/lib/i18n";
 
 const PRESS_OFFSET = { transform: [{ translateX: shadow.stamp.offsetX }, { translateY: shadow.stamp.offsetY }] };
 
@@ -220,7 +221,7 @@ export function StampButton({ count, stamped, onPress, disabled }: StampButtonPr
         <Mark size={32} variant={stamped ? "white" : "stamp"} label={null} />
       </Animated.View>
       <Text variant="subtitle" tone={stamped ? "onTomato" : "tomato"}>
-        {count.toLocaleString("fr-FR")}
+        {formatNumber(count)}
       </Text>
     </Pressable>
   );

@@ -88,7 +88,13 @@ export default function Fridge() {
             <Text variant="label" accessibilityRole="header">
               Dans ton frigo
             </Text>
-            <Pressable accessibilityRole="button" onPress={fridge.clear} hitSlop={8} className="min-h-12 justify-center">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Retirer tous les ingrédients"
+              onPress={fridge.clear}
+              hitSlop={8}
+              className="min-h-12 justify-center"
+            >
               <Text variant="bodySmall" tone="tomato" className="font-semibold">
                 Tout retirer
               </Text>

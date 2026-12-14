@@ -1,5 +1,5 @@
 /** Données de test des écrans Découvrir et Recherche. */
-import { type FeedItem, type Me, type RecipeCard } from "@feuillete/shared";
+import { DEFAULT_NOTIFICATION_PREFS, type FeedItem, type Me, type RecipeCard } from "@feuillete/shared";
 
 import { gratin, lea } from "@/dev/fixtures";
 
@@ -17,7 +17,7 @@ export const me = (preferences: Partial<Me["preferences"]> = {}): Me => ({
     allergies: [],
     cravings: [],
     pantryStaples: ["sel", "poivre", "huile"],
-    notificationPrefs: {} as Me["preferences"]["notificationPrefs"],
+    notificationPrefs: { ...DEFAULT_NOTIFICATION_PREFS },
     ...preferences,
   },
   counts: { recipes: 0, stamps: 0, followers: 0, following: 0, pendingRequests: 0 },

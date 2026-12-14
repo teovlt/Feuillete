@@ -7,6 +7,7 @@ import { isOfflineError } from "@/lib/api";
 
 import { type AddRecipeInput, shoppingApi } from "./api";
 import { applyOps, EMPTY_LIST, newId, type ShoppingOp, upsertItem, withoutItem } from "./list";
+import { locale } from "@/lib/i18n";
 
 type Pending = { opId: number; op: ShoppingOp; inFlight?: boolean };
 
@@ -33,7 +34,7 @@ type ErrorListener = (error: unknown, op: ShoppingOp) => void;
 
 const RETRY_MIN_MS = 5_000;
 const RETRY_MAX_MS = 60_000;
-const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase("fr") + s.slice(1);
+const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 
 const storageKey = (userId: string) => `feuillete.shopping.${userId}`.replace(/[^\w.-]/g, "_");
 

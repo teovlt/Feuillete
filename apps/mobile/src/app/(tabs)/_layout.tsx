@@ -2,6 +2,7 @@ import { Tabs } from "expo-router";
 import { type ColorValue } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 
+import { t } from "@/lib/i18n";
 import { useTheme } from "@/theme";
 
 import tokens from "../../../../../docs/design/tokens.json";
@@ -50,11 +51,11 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontFamily: tokens.font.family.bodyMedium, fontSize: 11 },
       }}
     >
-      <Tabs.Screen name="index" options={tab("Accueil", "home")} />
-      <Tabs.Screen name="search" options={tab("Rechercher", "search")} />
-      <Tabs.Screen name="create" options={tab("Créer", "plus")} />
-      <Tabs.Screen name="shopping" options={tab("Courses", "list")} />
-      <Tabs.Screen name="profile" options={tab("Profil", "user")} />
+      <Tabs.Screen name="index" options={tab(t("tabs.home"), "home")} />
+      <Tabs.Screen name="search" options={tab(t("tabs.search"), "search")} />
+      <Tabs.Screen name="create" options={tab(t("tabs.create"), "plus")} />
+      <Tabs.Screen name="shopping" options={tab(t("tabs.shopping"), "list")} />
+      <Tabs.Screen name="profile" options={tab(t("tabs.profile"), "user")} />
     </Tabs>
   );
 }

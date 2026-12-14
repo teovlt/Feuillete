@@ -1,6 +1,7 @@
-import { Image, View } from "react-native";
+import { Image } from "expo-image";
+import { View } from "react-native";
 
-import { useTheme } from "@/theme";
+import { useReducedMotion, useTheme } from "@/theme";
 
 type PhotoProps = {
   uri: string | null | undefined;
@@ -18,6 +19,7 @@ type PhotoProps = {
  */
 export function RecipePhoto({ uri, height, width, rounded = false, label }: PhotoProps) {
   const { colors } = useTheme();
+  const reduced = useReducedMotion();
   const plate = Math.min(height, width ?? height) * 0.62;
   const a11y = label
     ? { accessible: true, accessibilityRole: "image" as const, accessibilityLabel: label }
@@ -29,7 +31,14 @@ export function RecipePhoto({ uri, height, width, rounded = false, label }: Phot
       {...a11y}
     >
       {uri ? (
-        <Image source={{ uri }} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
+        // Cache disque : les photos des recettes enregistrées restent visibles sans réseau.
+        <Image
+          source={{ uri }}
+          style={{ width: "100%", height: "100%" }}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={reduced ? 0 : 120}
+        />
       ) : (
         <View
           style={{ width: plate, height: plate, borderRadius: plate / 2, backgroundColor: colors.paper }}

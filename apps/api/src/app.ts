@@ -38,10 +38,19 @@ import { stampRoutes } from "./routes/stamps";
 import { uploadRoutes } from "./routes/uploads";
 import { userRoutes } from "./routes/users";
 import { webRoutes } from "./routes/web";
+import { scheduleEveningSuggestions } from "./services/evening";
 
-export type BuildOptions = { env: Env; db: Db; storage?: Storage; mailer?: Mailer; pusher?: Pusher };
+export type BuildOptions = {
+  env: Env;
+  db: Db;
+  storage?: Storage;
+  mailer?: Mailer;
+  pusher?: Pusher;
+  /** Tâches planifiées (suggestion du soir) : lancées par le serveur, jamais par les tests. */
+  scheduleJobs?: boolean;
+};
 
-export async function buildApp({ env, db, ...overrides }: BuildOptions) {
+export async function buildApp({ env, db, scheduleJobs = false, ...overrides }: BuildOptions) {
   const app = Fastify({
     logger:
       env.NODE_ENV === "test"
@@ -136,6 +145,11 @@ export async function buildApp({ env, db, ...overrides }: BuildOptions) {
     adminRoutes,
   ]) {
     await app.register(routes, { ...deps, prefix: "/v1" });
+  }
+
+  if (scheduleJobs && env.PUSH_ENABLED) {
+    const stop = scheduleEveningSuggestions(deps, app.log);
+    app.addHook("onClose", async () => stop());
   }
 
   return app;

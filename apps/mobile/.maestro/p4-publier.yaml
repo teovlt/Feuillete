@@ -1,0 +1,47 @@
+# P4 · Publier une recette : 3 étapes guidées, aperçu, publication, puis suppression (le compte reste propre).
+appId: app.feuillete
+name: P4 publier une recette
+---
+- launchApp
+- runFlow: subflows/sign-in.yaml
+- tapOn: "Créer"
+- tapOn: "Nouvelle recette"
+- tapOn: "Titre"
+- inputText: "Crumble Maestro"
+- tapOn: "Temps de préparation, en minutes"
+- inputText: "15"
+- tapOn: "Temps de cuisson, en minutes"
+- inputText: "30"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Dessert"
+- tapOn: "Dessert"
+- tapOn: "Suivant"
+- tapOn: "Ingrédient 1"
+- inputText: "4 pommes"
+- tapOn: "Ajouter un ingrédient"
+- tapOn: "Ingrédient 2"
+- inputText: "100 g de farine"
+- hideKeyboard
+- tapOn: "Suivant"
+- tapOn: "Texte de l'étape 1"
+- inputText: "Mélange tout et enfourne 30 min à 180 °C."
+- hideKeyboard
+# Le minuteur de 30 min est repéré dans le texte.
+- assertVisible: "Minuteur de 30 minutes.*"
+- tapOn: "Aperçu"
+- tapOn: "Publier"
+- extendedWaitUntil:
+    visible: "Recette publiée"
+    timeout: 20000
+- assertVisible: "Crumble Maestro"
+# Ménage : suppression depuis l'éditeur.
+- tapOn: "Plus d'options"
+- tapOn: "Modifier la recette"
+- tapOn: "Étape 3 sur 3.*"
+- tapOn: "Aperçu"
+- scrollUntilVisible:
+    element: "Supprimer la recette"
+- tapOn: "Supprimer la recette"
+- tapOn: "Supprimer"
+- assertVisible: "Recette supprimée"

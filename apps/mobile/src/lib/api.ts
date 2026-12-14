@@ -33,6 +33,7 @@ import { z } from "zod";
 
 import { authClient } from "./auth-client";
 import { API_URL } from "./config";
+import { intlLocale, t } from "./i18n";
 
 export class ApiError extends Error {
   constructor(
@@ -60,7 +61,8 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** Appelle l'API avec la session courante et valide la réponse avec le schéma partagé. */
 export async function apiRequest<S extends z.ZodType>(method: Method, path: string, schema: S, body?: unknown): Promise<z.infer<S>> {
-  const headers: Record<string, string> = { accept: "application/json" };
+  // La langue part avec chaque requête : le serveur pourra répondre dans la langue de l'app.
+  const headers: Record<string, string> = { accept: "application/json", "accept-language": intlLocale };
   if (body !== undefined) headers["content-type"] = "application/json";
   if (Platform.OS !== "web") {
     const cookie = await authClient.getCookie();
@@ -75,12 +77,12 @@ export async function apiRequest<S extends z.ZodType>(method: Method, path: stri
       credentials: Platform.OS === "web" ? "include" : "omit",
     });
   } catch {
-    throw new ApiError(0, "NETWORK", "Impossible de joindre le serveur.");
+    throw new ApiError(0, "NETWORK", t("errors.network"));
   }
   const json: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const err = (json as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error;
-    throw new ApiError(res.status, err?.code ?? "HTTP_ERROR", err?.message ?? `Erreur ${res.status}`, err?.details);
+    throw new ApiError(res.status, err?.code ?? "HTTP_ERROR", err?.message ?? t("errors.http", { status: res.status }), err?.details);
   }
   return schema.parse(json);
 }
@@ -94,7 +96,7 @@ export function isOfflineError(error: unknown): boolean {
 
 /** Message d'une erreur pour l'utilisateur : celui du serveur s'il y en a un. */
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "Une erreur est survenue.";
+  return error instanceof ApiError ? error.message : t("errors.generic");
 }
 
 type QueryValue = string | number | boolean | readonly string[] | null | undefined;

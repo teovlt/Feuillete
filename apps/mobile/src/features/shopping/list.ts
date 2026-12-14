@@ -1,6 +1,7 @@
 import { AISLE_LABELS, AISLES, type ShoppingItem, type ShoppingList } from "@feuillete/shared";
 
 import { type AddRecipeInput } from "./api";
+import { locale } from "@/lib/i18n";
 
 /**
  * Un changement fait sur le téléphone, appliqué tout de suite à l'écran (optimiste) et envoyé au serveur dans
@@ -21,7 +22,7 @@ export const flatItems = (list: ShoppingList): ShoppingItem[] => list.aisles.fla
 
 /** Range des articles comme le serveur : rayons dans l'ordre fixe du MVP, non cochés d'abord, puis par nom. */
 export function toList(items: ShoppingItem[]): ShoppingList {
-  const sorted = [...items].sort((a, b) => Number(a.checked) - Number(b.checked) || a.label.localeCompare(b.label, "fr"));
+  const sorted = [...items].sort((a, b) => Number(a.checked) - Number(b.checked) || a.label.localeCompare(b.label, locale));
   return {
     aisles: AISLES.map((aisle) => ({ aisle, label: AISLE_LABELS[aisle], items: sorted.filter((i) => i.aisle === aisle) })).filter(
       (a) => a.items.length,

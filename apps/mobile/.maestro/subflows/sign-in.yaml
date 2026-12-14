@@ -1,0 +1,17 @@
+# Se connecte avec le compte passé en variables (EMAIL, PASSWORD), si l'app n'est pas déjà sur l'accueil.
+appId: app.feuillete
+---
+- runFlow:
+    when:
+      visible: "J'ai déjà un compte"
+    commands:
+      - tapOn: "J'ai déjà un compte"
+      - tapOn: "Email"
+      - inputText: ${EMAIL}
+      - tapOn: "Mot de passe"
+      - inputText: ${PASSWORD}
+      - hideKeyboard
+      - tapOn: "Me connecter"
+- extendedWaitUntil:
+    visible: "On mange quoi ce soir ?"
+    timeout: 20000

@@ -1,0 +1,33 @@
+# P1 · Premier lancement : création du carnet, goûts, envies, proches, puis l'accueil.
+appId: app.feuillete
+name: P1 premier lancement
+---
+- launchApp:
+    clearState: true
+- evalScript: ${output.stamp = String(Date.now()).slice(-8)}
+- tapOn: "Créer mon carnet"
+- tapOn: "Prénom ou nom"
+- inputText: "Testeur Maestro"
+- tapOn: "Pseudo"
+- inputText: ${"maestro." + output.stamp}
+- tapOn: "Email"
+- inputText: ${"maestro." + output.stamp + "@example.test"}
+- tapOn: "Mot de passe"
+- inputText: ${"Maestro-" + output.stamp + "-ok"}
+- hideKeyboard
+- tapOn: "J'accepte les conditions et la politique de confidentialité"
+- tapOn: "Créer mon carnet"
+# Goûts : on choisit un régime, puis on continue.
+- extendedWaitUntil:
+    visible: "Tu manges de tout ?"
+    timeout: 20000
+- tapOn: "Végétarien"
+- tapOn: "Continuer"
+- assertVisible: "Tu as envie de quoi ?"
+- tapOn: "Continuer"
+- assertVisible: "Suis tes proches"
+- tapOn: "Terminer sans suivre personne"
+- extendedWaitUntil:
+    visible: "On mange quoi ce soir ?"
+    timeout: 20000
+- assertVisible: "Accueil"

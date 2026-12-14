@@ -1,7 +1,8 @@
 import { type Page, type PreferencesUpdate, type ProfileUpdate, type ProfileView } from "@feuillete/shared";
 import { type InfiniteData, type QueryKey, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api } from "@/lib/api";
+import { dropOffline, fillOffline, offlineRecipes } from "@/features/recipe/offline";
+import { api, isOfflineError } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { meQueryKey, useSetMe } from "@/lib/me";
 
@@ -53,10 +54,29 @@ export function useMyStamps(enabled = true) {
   return usePaged(profileKeys.mine(userId, "stamps"), (cursor) => api.myStamps({ cursor }), enabled);
 }
 
-/** Favoris : toutes les recettes enregistrées (le marque-page). */
+/**
+ * Favoris : toutes les recettes enregistrées (le marque-page). Les fiches sont gardées sur le téléphone au fil de
+ * l'eau ; sans réseau, la liste est celle des fiches gardées.
+ */
 export function useSaved(enabled = true) {
   const userId = useUserKey();
-  return usePaged(profileKeys.saved(userId), (cursor) => api.saved({ cursor }), enabled);
+  return usePaged(
+    profileKeys.saved(userId),
+    async (cursor) => {
+      try {
+        const page = await api.saved({ cursor });
+        if (userId) void fillOffline(userId, page.items);
+        return page;
+      } catch (error) {
+        if (!cursor && userId && isOfflineError(error)) {
+          const kept = await offlineRecipes(userId);
+          if (kept.length) return { items: kept, nextCursor: null };
+        }
+        throw error;
+      }
+    },
+    enabled,
+  );
 }
 
 /** Modifier mon profil (PATCH /v1/me) : la réponse remplace « moi » en cache. */
@@ -251,6 +271,7 @@ export function useNotebookEntry(notebookId: string) {
       else queryClient.setQueryData<RecipePages>(listKey, (data) => dropFromPages(data, recipeId));
       void queryClient.invalidateQueries({ queryKey: profileKeys.notebooks(userId), exact: true });
       void queryClient.invalidateQueries({ queryKey: ["recipes", userId, "detail", recipeId] });
+      if (isFavorites && !restore && userId) void dropOffline(userId, recipeId);
       if (!isFavorites && restore) void queryClient.invalidateQueries({ queryKey: profileKeys.saved(userId) });
     },
   });

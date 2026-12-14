@@ -193,6 +193,8 @@ Les pushs Android passent par Firebase Cloud Messaging. Sans cette étape, l'app
 
 - **API** : un push sur `refonte/feuillete` redéploie tout seul (Autodeploy). Les migrations s'appliquent au démarrage.
 - **App** : relance `eas build -p android --profile preview` et repartage le lien.
+  Un build `development` déjà installé doit aussi être refait quand un module natif est ajouté
+  (`expo-image` et `expo-localization` l'ont été en phase 7) ; sinon l'app s'ouvre sur une erreur de module manquant.
 
 ## 5. Si ça coince
 
