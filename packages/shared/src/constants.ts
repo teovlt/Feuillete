@@ -4,8 +4,11 @@
  */
 
 export const APP_NAME = "Feuilleté";
-/** Identifiant technique sans accent : paquet Android, schéma de lien, domaine. */
+/** Identifiant technique sans accent : schéma de lien, préfixes de stockage. */
 export const APP_SLUG = "feuillete";
+/** Identifiant Android sur Google Play : définitif dès le premier envoi d'un build. */
+export const ANDROID_PACKAGE = "com.feuillete.myapp";
+export const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
 
 export const UNITS = [
   "g",

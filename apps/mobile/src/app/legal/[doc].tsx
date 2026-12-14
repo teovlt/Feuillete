@@ -1,78 +1,68 @@
+import { LEGAL_DOCS, type LegalDoc } from "@feuillete/shared";
+import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 
+import { EmptyState } from "@/components/EmptyState";
 import { Screen } from "@/components/Screen";
+import { Skeleton, SkeletonGroup } from "@/components/Skeleton";
 import { Text } from "@/components/Text";
 import { TopBar } from "@/components/TopBar";
-
-type Doc = "cgu" | "confidentialite";
+import { api } from "@/lib/api";
+import { intlLocale } from "@/lib/i18n";
 
 /**
- * Résumés provisoires, tirés de docs/SPEC.md (§3, §4, §8 et §9). Les textes complets, relus, remplacent ces
- * résumés avant la publication (phase 8 : fiche Play Store et confidentialité).
+ * Confidentialité et conditions d'utilisation : le texte servi par l'API, le même que les pages web publiques
+ * (liens de la fiche Google Play). Lisible avant l'inscription.
  */
-const DOCS: Record<Doc, { title: string; sections: { heading: string; body: string }[] }> = {
-  cgu: {
-    title: "Conditions d'utilisation",
-    sections: [
-      {
-        heading: "Ton carnet",
-        body: "Feuilleté sert à garder tes recettes, à les cuisiner et à les partager avec tes proches. Le service est gratuit et sans publicité intrusive.",
-      },
-      {
-        heading: "Ce que tu publies",
-        body: "Tu restes l'auteur de tes recettes, photos et commentaires. Tu choisis qui les voit : tout le monde, tes abonnés, ou seulement toi. Ne publie que ce que tu as le droit de partager.",
-      },
-      {
-        heading: "Respect",
-        body: "Pas de spam, de contenu choquant ni de harcèlement. Tout contenu peut être signalé ; il est masqué automatiquement après trois signalements de comptes différents, le temps qu'on regarde. L'identité de la personne qui signale n'est jamais révélée.",
-      },
-      {
-        heading: "Ton compte",
-        body: "Tu peux supprimer ton compte à tout moment depuis les réglages ou depuis le site. Tes données sont alors effacées sous 30 jours au plus, recettes publiées comprises.",
-      },
-    ],
-  },
-  confidentialite: {
-    title: "Confidentialité",
-    sections: [
-      {
-        heading: "Ce qu'on collecte",
-        body: "Ton email, ton nom affiché, ton @pseudo, ta photo de profil, ce que tu publies (recettes, photos, commentaires, tampons), tes préférences (régimes, envies) et le jeton qui permet de t'envoyer des notifications.",
-      },
-      {
-        heading: "Ce qu'on ne collecte pas",
-        body: "Ni ta localisation précise, ni tes contacts. Pas de publicité ciblée, et tes données ne sont jamais revendues.",
-      },
-      {
-        heading: "Tes photos",
-        body: "Les métadonnées des photos, dont le lieu de prise de vue, sont retirées avant l'envoi.",
-      },
-      {
-        heading: "Tes droits",
-        body: "Tu peux modifier ton profil et tes préférences dans l'app, et supprimer ton compte et toutes tes données à tout moment.",
-      },
-    ],
-  },
-};
+export default function LegalDocScreen() {
+  const params = useLocalSearchParams<{ doc: string }>();
+  const doc: LegalDoc = (LEGAL_DOCS as readonly string[]).includes(params.doc) ? (params.doc as LegalDoc) : "conditions";
+  const query = useQuery({ queryKey: ["legal", doc], queryFn: () => api.legal(doc), staleTime: 60 * 60_000 });
+  const d = query.data;
+  const title = d?.title ?? (doc === "confidentialite" ? "Politique de confidentialité" : "Conditions d'utilisation");
 
-export default function LegalDoc() {
-  const { doc } = useLocalSearchParams<{ doc: string }>();
-  const content = DOCS[(doc as Doc) in DOCS ? (doc as Doc) : "cgu"];
   return (
-    <Screen header={<TopBar title={content.title} onLeft={() => (router.canGoBack() ? router.back() : router.replace("/"))} />}>
-      <Text variant="note">version provisoire</Text>
-      <Text tone="soft" variant="bodySmall">
-        Résumé en clair de nos engagements. Le texte complet sera publié avant la sortie de l&apos;app.
-      </Text>
-      {content.sections.map((s) => (
-        <View key={s.heading} className="gap-1.5">
-          <Text variant="subtitle" accessibilityRole="header">
-            {s.heading}
+    <Screen header={<TopBar title={title} onLeft={() => (router.canGoBack() ? router.back() : router.replace("/"))} />}>
+      {d ? (
+        <>
+          <Text variant="note">
+            mise à jour le{" "}
+            {new Date(`${d.updatedAt}T12:00:00Z`).toLocaleDateString(intlLocale, { day: "numeric", month: "long", year: "numeric" })}
           </Text>
-          <Text>{s.body}</Text>
-        </View>
-      ))}
+          <Text>{d.intro}</Text>
+          {d.sections.map((s) => (
+            <View key={s.heading} className="gap-1.5">
+              <Text variant="subtitle" accessibilityRole="header">
+                {s.heading}
+              </Text>
+              {s.paragraphs.map((p) => (
+                <Text key={p}>{p}</Text>
+              ))}
+              {s.items.map((i) => (
+                <Text key={i}>• {i}</Text>
+              ))}
+            </View>
+          ))}
+        </>
+      ) : query.isError ? (
+        <EmptyState
+          kind="offline"
+          title="Impossible d'afficher ce texte"
+          note="vérifie ta connexion"
+          actionLabel="Réessayer"
+          onAction={() => void query.refetch()}
+        />
+      ) : (
+        <SkeletonGroup>
+          <View className="gap-3">
+            <Skeleton width="40%" height={14} />
+            <Skeleton height={14} />
+            <Skeleton height={14} />
+            <Skeleton width="70%" height={14} />
+          </View>
+        </SkeletonGroup>
+      )}
     </Screen>
   );
 }

@@ -176,7 +176,7 @@ function SettingsContent({ me }: { me: Me }) {
         <ListRow
           icon="flag"
           label="Conditions d'utilisation"
-          onPress={() => router.push({ pathname: "/legal/[doc]", params: { doc: "cgu" } })}
+          onPress={() => router.push({ pathname: "/legal/[doc]", params: { doc: "conditions" } })}
         />
         <ListRow
           icon="eyeoff"

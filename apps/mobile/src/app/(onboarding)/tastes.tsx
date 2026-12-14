@@ -13,7 +13,7 @@ export default function Tastes() {
       step={1}
       note="pour commencer"
       title="Tu manges de tout ?"
-      intro="Coche ce qui compte pour toi. Tu pourras changer ça dans les réglages."
+      intro="Facultatif : coche ce qui compte pour toi. Ça sert seulement à filtrer les recettes, personne d'autre ne le voit, et tu pourras changer ça dans les réglages."
       next={{ label: "Continuer", onPress: next }}
       onSkip={next}
     >

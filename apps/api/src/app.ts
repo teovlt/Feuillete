@@ -27,6 +27,7 @@ import { adminRoutes } from "./routes/admin";
 import { commentRoutes } from "./routes/comments";
 import { feedRoutes } from "./routes/feed";
 import { healthRoutes } from "./routes/health";
+import { legalRoutes } from "./routes/legal";
 import { ingredientRoutes } from "./routes/ingredients";
 import { meRoutes } from "./routes/me";
 import { notebookRoutes } from "./routes/notebooks";
@@ -143,6 +144,7 @@ export async function buildApp({ env, db, scheduleJobs = false, ...overrides }: 
     notificationRoutes,
     reportRoutes,
     adminRoutes,
+    legalRoutes,
   ]) {
     await app.register(routes, { ...deps, prefix: "/v1" });
   }

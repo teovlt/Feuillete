@@ -127,7 +127,7 @@ describe("inscription", () => {
     await renderScreen(<SignUp />);
     await fireEvent.press(screen.getByRole("link", { name: "conditions d'utilisation" }));
     await fireEvent.press(screen.getByRole("link", { name: "politique de confidentialité" }));
-    expect(mockRouter.push).toHaveBeenNthCalledWith(1, "/legal/cgu");
+    expect(mockRouter.push).toHaveBeenNthCalledWith(1, "/legal/conditions");
     expect(mockRouter.push).toHaveBeenNthCalledWith(2, "/legal/confidentialite");
   });
 });

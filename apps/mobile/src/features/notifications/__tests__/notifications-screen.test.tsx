@@ -29,6 +29,10 @@ async function pullToRefresh() {
 /** Le serveur simulé tient son compteur de non lues à jour quand on marque comme lu. */
 let serverUnread = 3;
 
+// Horloge fixée en plein après-midi : la nuit, « il y a 30 minutes » tomberait la veille et la rubrique « Aujourd'hui » manquerait.
+jest.useFakeTimers({ now: new Date(2026, 11, 14, 15, 0), advanceTimers: true });
+afterAll(() => jest.useRealTimers());
+
 const stamp = notification({ actor: lea, createdAt: hoursAgo(0.5) });
 const follow = notification({
   type: "follow",

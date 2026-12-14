@@ -75,6 +75,11 @@ GOOGLE_CLIENT_SECRET=
 
 # Empreinte SHA-256 du certificat Android (liens /r/:id qui ouvrent l'app), voir § 3.4.
 ANDROID_CERT_FINGERPRINTS=
+
+# Pages légales publiques (/confidentialite, /conditions, /compte/supprimer), exigées par Google Play.
+LEGAL_PUBLISHER=Ton nom complet
+CONTACT_EMAIL=une-adresse-de-contact@exemple.fr
+LEGAL_HOST=Nom de l'hébergeur du VPS, ville, pays
 ```
 
 - `BETTER_AUTH_URL` est l'adresse publique en **https** : elle sert aussi aux liens des photos et des pages de partage.
@@ -174,14 +179,16 @@ npx eas-cli@latest credentials -p android    # profil preview → Keystore : not
 ```
 
 Mets cette empreinte dans `ANDROID_CERT_FINGERPRINTS` de l'API (Dokploy) et redéploie.
-Côté app, la déclaration des liens (`intentFilters` avec `autoVerify`) dépend du domaine définitif : je l'ajoute
-dès que tu me donnes le domaine.
+Côté app, les liens `https://feuillete.teovillet.fr/r/…` et `/u/…` sont déclarés dans `apps/mobile/app.json`
+(`android.intentFilters`, `autoVerify`) et redirigés vers la fiche ou le profil par `src/app/+native-intent.tsx`.
+Si le domaine change, modifier `host` dans `app.json` et refaire un build. Après l'envoi sur Google Play, ajoute aussi
+l'empreinte SHA-256 de la clé de signature Play (Intégrité de l'application), séparée par une virgule.
 
 ### 3.5 Notifications push sur Android
 
 Les pushs Android passent par Firebase Cloud Messaging. Sans cette étape, l'app marche mais ne reçoit pas de push.
 
-1. Crée un projet sur <https://console.firebase.google.com>, ajoute une app Android avec le package `app.feuillete`,
+1. Crée un projet sur <https://console.firebase.google.com>, ajoute une app Android avec le package `com.feuillete.myapp`,
    télécharge `google-services.json`.
 2. Place-le dans `apps/mobile/google-services.json` et ajoute dans `app.json`, sous `expo.android` :
    `"googleServicesFile": "./google-services.json"`.

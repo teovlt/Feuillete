@@ -7,6 +7,8 @@ import {
   fridgeResultSchema,
   healthSchema,
   ingredientSuggestionSchema,
+  type LegalDoc,
+  legalDocumentSchema,
   meSchema,
   myStampedSchema,
   notebookSchema,
@@ -130,6 +132,7 @@ type PageParams = { cursor?: string; limit?: number };
 export const api = {
   health: () => apiGet("/health", healthSchema),
   me: () => apiGet("/v1/me", meSchema),
+  legal: (doc: LegalDoc) => apiGet(`/v1/legal/${doc}`, legalDocumentSchema),
   updateProfile: (input: ProfileUpdate) => apiRequest("PATCH", "/v1/me", meSchema, input),
   completeOnboarding: (input: OnboardingInput) => apiRequest("POST", "/v1/me/onboarding", meSchema, input),
   suggestedUsers: () => apiGet("/v1/users/suggested", peopleSchema),

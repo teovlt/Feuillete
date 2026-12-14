@@ -107,7 +107,12 @@ describe("signalements et modération", () => {
 describe("pages de partage", () => {
   let app: TestApp;
   beforeAll(async () => {
-    app = await makeApp({ ANDROID_CERT_FINGERPRINTS: "AA:BB:CC" });
+    app = await makeApp({
+      ANDROID_CERT_FINGERPRINTS: "AA:BB:CC",
+      LEGAL_PUBLISHER: "Camille Exemple",
+      CONTACT_EMAIL: "contact@exemple.fr",
+      LEGAL_HOST: "Hébergeur Exemple, Paris",
+    });
   });
   afterAll(() => app.close());
   beforeEach(() => seedIngredients(testDb.db));
@@ -142,7 +147,28 @@ describe("pages de partage", () => {
     expect(page.statusCode).toBe(200);
     expect(page.body).toContain("Supprimer");
     const links = await app.inject({ method: "GET", url: "/.well-known/assetlinks.json" });
-    expect(links.json()[0].target).toMatchObject({ package_name: "app.feuillete", sha256_cert_fingerprints: ["AA:BB:CC"] });
+    expect(links.json()[0].target).toMatchObject({ package_name: "com.feuillete.myapp", sha256_cert_fingerprints: ["AA:BB:CC"] });
+  });
+
+  it("confidentialité et conditions : pages publiques avec l'éditeur, le contact et l'hébergeur", async () => {
+    for (const url of ["/confidentialite", "/conditions"]) {
+      const page = await app.inject({ method: "GET", url });
+      expect(page.statusCode).toBe(200);
+      expect(page.headers["content-type"]).toContain("text/html");
+      expect(page.body).toContain("Camille Exemple");
+      expect(page.body).toContain("contact@exemple.fr");
+      expect(page.body).not.toContain("[à compléter]");
+    }
+    expect((await app.inject({ method: "GET", url: "/confidentialite" })).body).toContain("Hébergeur Exemple, Paris");
+    expect((await app.inject({ method: "GET", url: "/compte/supprimer" })).body).toContain("mailto:contact@exemple.fr");
+  });
+
+  it("textes légaux pour l'app : publics, même contenu, document inconnu refusé", async () => {
+    const res = await app.inject({ method: "GET", url: "/v1/legal/conditions" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ doc: "conditions", title: "Conditions d'utilisation" });
+    expect(JSON.stringify(res.json())).toContain("contact@exemple.fr");
+    expect((await app.inject({ method: "GET", url: "/v1/legal/autre" })).statusCode).toBe(400);
   });
 
   it("photos : servies en cache long, clés invalides refusées", async () => {

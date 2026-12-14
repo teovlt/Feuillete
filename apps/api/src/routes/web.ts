@@ -1,14 +1,47 @@
-import { APP_NAME, APP_SLUG, DIFFICULTY_LABELS, storageKeySchema } from "@feuillete/shared";
+import {
+  ANDROID_PACKAGE,
+  APP_NAME,
+  APP_SLUG,
+  DIFFICULTY_LABELS,
+  LEGAL_DOCS,
+  type LegalDocument,
+  legalDocument,
+  type LegalInfo,
+  PLAY_STORE_URL,
+  storageKeySchema,
+} from "@feuillete/shared";
 import { eq, sql } from "drizzle-orm";
 import { type FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 
 import { recipe, user } from "../db/schema";
 import { type Deps, mediaUrl, shareBase } from "../deps";
+import { type Env } from "../env";
 import { canSeeProfileContent, listedRecipe, visibleRecipe } from "../services/access";
 
-const PLAY_STORE = `https://play.google.com/store/apps/details?id=app.${APP_SLUG}`;
-const CONTACT = "bonjour@feuillete.app";
+const PLAY_STORE = PLAY_STORE_URL;
+const MISSING = "[à compléter]";
+
+/** Éditeur, contact et hébergeur des pages légales, tirés de la configuration. */
+export function legalInfo(env: Env): LegalInfo {
+  return { publisher: env.LEGAL_PUBLISHER ?? MISSING, contact: env.CONTACT_EMAIL ?? MISSING, host: env.LEGAL_HOST ?? MISSING };
+}
+
+const LEGAL_PATHS: Record<LegalDocument["doc"], string> = { confidentialite: "/confidentialite", conditions: "/conditions" };
+
+function legalBody(d: LegalDocument): string {
+  const date = new Date(`${d.updatedAt}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const sections = d.sections
+    .map(
+      (s) =>
+        `<div class="card"><h2>${escape(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${escape(p)}</p>`).join("")}${
+          s.items.length ? `<ul>${s.items.map((i) => `<li>${escape(i)}</li>`).join("")}</ul>` : ""
+        }</div>`,
+    )
+    .join("\n");
+  return `<h1>${escape(d.title)}</h1><p class="meta">Mise à jour le ${date}</p><p>${escape(d.intro)}</p>\n${sections}
+<p class="meta"><a href="/confidentialite">Confidentialité</a> · <a href="/conditions">Conditions d'utilisation</a> · <a href="/compte/supprimer">Supprimer mon compte</a></p>`;
+}
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -140,8 +173,23 @@ ${r.tip ? `<p><em>${escape(r.tip)}</em></p>` : ""}
     });
   });
 
+  const info = legalInfo(env);
+  if (env.NODE_ENV === "production" && Object.values(info).includes(MISSING)) {
+    app.log.warn("Pages légales incomplètes : renseigne LEGAL_PUBLISHER, CONTACT_EMAIL et LEGAL_HOST avant la publication.");
+  }
+
+  /** Confidentialité et conditions d'utilisation : pages web publiques (liens de la fiche Google Play). */
+  for (const doc of LEGAL_DOCS) {
+    app.get(LEGAL_PATHS[doc], async (_request, reply) => {
+      const d = legalDocument(doc, info);
+      reply.type("text/html; charset=utf-8");
+      return page({ title: d.title, description: d.intro, url: `${base}${LEGAL_PATHS[doc]}`, body: legalBody(d) });
+    });
+  }
+
   /** Suppression du compte : page web exigée par le Play Store, en plus du bouton dans l'app. */
   app.get("/compte/supprimer", async (_request, reply) => {
+    const CONTACT = info.contact;
     reply.type("text/html; charset=utf-8");
     return page({
       title: "Supprimer mon compte",
@@ -151,12 +199,13 @@ ${r.tip ? `<p><em>${escape(r.tip)}</em></p>` : ""}
 <div class="card"><h2>Depuis l'app</h2><ol>
 <li>Profil → Réglages → <strong>Supprimer mon compte</strong>.</li>
 <li>Confirme avec ton mot de passe (ou en te reconnectant avec Google), puis ton pseudo.</li></ol></div>
-<div class="card"><h2>Sans l'app</h2><p>Écris à <a href="mailto:${CONTACT}?subject=Suppression%20de%20compte">${CONTACT}</a> depuis l'adresse de ton compte en précisant ton pseudo. On te répond sous 7 jours.</p></div>
+<div class="card"><h2>Sans l'app</h2><p>Écris à <a href="mailto:${escape(CONTACT)}?subject=Suppression%20de%20compte">${escape(CONTACT)}</a> depuis l'adresse de ton compte en précisant ton pseudo. On te répond sous 7 jours.</p></div>
 <div class="card"><h2>Ce qui est effacé</h2><ul>
 <li>Ton compte, ton profil et tes préférences.</li>
 <li>Tes recettes (elles ne sont pas anonymisées), photos, tampons, commentaires, carnets et ta liste de courses.</li>
 <li>Tes abonnements, notifications et appareils enregistrés.</li></ul>
-<p class="meta">La suppression est immédiate dans l'app ; les copies de sauvegarde sont effacées sous 30 jours au plus.</p></div>`,
+<p class="meta">La suppression est immédiate dans l'app ; les copies de sauvegarde sont effacées sous 30 jours au plus.</p></div>
+<p class="meta"><a href="/confidentialite">Confidentialité</a> · <a href="/conditions">Conditions d'utilisation</a></p>`,
     });
   });
 
@@ -166,7 +215,7 @@ ${r.tip ? `<p><em>${escape(r.tip)}</em></p>` : ""}
     return [
       {
         relation: ["delegate_permission/common.handle_all_urls"],
-        target: { namespace: "android_app", package_name: `app.${APP_SLUG}`, sha256_cert_fingerprints: env.ANDROID_CERT_FINGERPRINTS },
+        target: { namespace: "android_app", package_name: ANDROID_PACKAGE, sha256_cert_fingerprints: env.ANDROID_CERT_FINGERPRINTS },
       },
     ];
   });

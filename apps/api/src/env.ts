@@ -34,6 +34,13 @@ const envSchema = z.object({
     .default("true")
     .transform((v) => v === "true"),
   EXPO_ACCESS_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
+  /**
+   * Pages légales (confidentialité, conditions, suppression du compte) : éditeur, email de contact public et hébergeur.
+   * À remplir avant la publication sur Google Play ; vides, les pages affichent « à compléter ».
+   */
+  LEGAL_PUBLISHER: z.preprocess(emptyToUndefined, z.string().optional()),
+  CONTACT_EMAIL: z.preprocess(emptyToUndefined, z.email().optional()),
+  LEGAL_HOST: z.preprocess(emptyToUndefined, z.string().optional()),
   /** Empreintes SHA-256 du certificat de signature Android, séparées par des virgules (liens qui ouvrent l'app). */
   ANDROID_CERT_FINGERPRINTS: z
     .string()

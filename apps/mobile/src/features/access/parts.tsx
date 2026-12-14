@@ -89,7 +89,7 @@ export function InlineLink({ label, onPress }: { label: string; onPress: () => v
 export function LegalSentence({ prefix }: { prefix: string }) {
   return (
     <Text variant="bodySmall" tone="soft">
-      {prefix} les <InlineLink label="conditions d'utilisation" onPress={() => router.push("/legal/cgu")} /> et la{" "}
+      {prefix} les <InlineLink label="conditions d'utilisation" onPress={() => router.push("/legal/conditions")} /> et la{" "}
       <InlineLink label="politique de confidentialité" onPress={() => router.push("/legal/confidentialite")} />.
     </Text>
   );
