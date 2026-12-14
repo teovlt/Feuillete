@@ -5,8 +5,7 @@ Il rassemble l'état du projet au 12/12/2026, l'installation de zéro et le plan
 
 ## 1. Où on en est
 
-- Branche de travail : **`refonte/feuillete`**. Tout y est fusionné et poussé.
-  Il ne reste que `main` (l'ancienne app web, à ne pas toucher) et `refonte/feuillete` sur GitHub.
+- Branche : **`main`** (Feuilleté depuis le 14/12/2026 ; l'ancienne app web est dans `legacy/` et au tag `tuppagram-v1`).
 - Phases 0 à 6 faites (détail dans [REFONTE.md § 7](REFONTE.md#7-roadmap-par-phases-validation-à-chaque-étape)).
   La phase 6 (tous les écrans, en 7 lots) a été testée de bout en bout en web sur la vraie API.
 - CI GitHub Actions verte sur le dernier commit : lint, types, tests (273 mobile, 51 partagés, 111 API),
@@ -32,7 +31,6 @@ Prérequis : Git, **Node 24** (voir `.nvmrc`), Docker (pour Postgres), et pnpm 9
 ```bash
 git clone git@github.com:teovlt/Feuillete.git feuillete
 cd feuillete
-git switch refonte/feuillete
 corepack enable                           # fournit pnpm 9.3 (champ packageManager)
 pnpm install
 cp apps/api/.env.example apps/api/.env    # puis mets un BETTER_AUTH_SECRET : openssl rand -base64 32
@@ -74,8 +72,8 @@ pnpm build
 
 - **Validation à chaque phase** : on finit une phase, on la présente, on attend le « go » avant la suivante.
   On note l'avancement et les validations dans le tableau de [REFONTE.md § 7](REFONTE.md#7-roadmap-par-phases-validation-à-chaque-étape).
-- On ne touche jamais à `main`. Le travail se fait sur `refonte/feuillete`, ou sur une branche coupée depuis elle
-  (une par lot), fusionnée en avance rapide après test.
+- Le travail se fait sur une branche coupée depuis `main` (une par lot), fusionnée en avance rapide après test.
+  Dokploy déploie `main` : ce qui y arrive part en production.
 - Avant de fusionner un lot : test de bout en bout (web sur la vraie API, puis téléphone dès que possible),
   et `format:check`, `lint`, `typecheck`, `test`, `build` au vert.
 - Textes de l'app en français, ton du carnet (voir DA.md). Les comptes et mots de passe de démo ne servent qu'en local.

@@ -46,7 +46,7 @@ Dans le même projet : **Create Service → Application**, nom `feuillete-api`.
 
 | Onglet / champ | Valeur |
 |---|---|
-| Provider | GitHub, dépôt `teovlt/Feuillete`, branche `refonte/feuillete` |
+| Provider | GitHub, dépôt `teovlt/Feuillete`, branche `main` |
 | Build Type | **Dockerfile** |
 | Docker File | `apps/api/Dockerfile` |
 | Docker Context Path | `.` (la racine du dépôt : l'image a besoin du paquet partagé) |
@@ -191,7 +191,7 @@ Les pushs Android passent par Firebase Cloud Messaging. Sans cette étape, l'app
 
 ## 4. Mettre à jour
 
-- **API** : un push sur `refonte/feuillete` redéploie tout seul (Autodeploy). Les migrations s'appliquent au démarrage.
+- **API** : un push sur `main` redéploie tout seul (Autodeploy). Les migrations s'appliquent au démarrage.
 - **App** : relance `eas build -p android --profile preview` et repartage le lien.
   Un build `development` déjà installé doit aussi être refait quand un module natif est ajouté
   (`expo-image` et `expo-localization` l'ont été en phase 7) ; sinon l'app s'ouvre sur une erreur de module manquant.
