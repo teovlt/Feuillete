@@ -10,12 +10,14 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.feuillete.myapp",
-      "infoPlist": {}
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.feuillete.myapp",
       "adaptiveIcon": {
-        "backgroundColor": "#F3EEE4",
+        "backgroundColor": "#FFFDF8",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -71,7 +73,8 @@
       [
         "expo-notifications",
         {
-          "color": "#C23A22"
+          "color": "#C23A22",
+          "icon": "./assets/notification-icon.png"
         }
       ],
       [
@@ -79,7 +82,8 @@
         {
           "backgroundColor": "#F3EEE4",
           "dark": {
-            "backgroundColor": "#161E33"
+            "backgroundColor": "#161E33",
+            "image": "./assets/splash-icon-dark.png"
           },
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
