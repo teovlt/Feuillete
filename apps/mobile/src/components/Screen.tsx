@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { type Edge, SafeAreaView } from "react-native-safe-area-context";
 
 import { type Section, texture } from "@/theme";
@@ -38,21 +38,24 @@ export function Screen({ children, scroll = true, list, section, coffeeStain, he
   );
   return (
     <NotebookPage section={section} coffeeStain={coffeeStain}>
-      <SafeAreaView className="flex-1" edges={edges}>
-        {header ? (
-          <View className="pr-6" style={{ paddingLeft: texture.contentInset }}>
-            {header}
-          </View>
-        ) : null}
-        {scroll && !list ? (
-          <ScrollView contentContainerClassName="flex-grow" keyboardShouldPersistTaps="handled">
-            {content}
-          </ScrollView>
-        ) : (
-          content
-        )}
-        {footer ? <View className="border-t-[1.5px] border-ink bg-card px-5 pb-4 pt-3">{footer}</View> : null}
-      </SafeAreaView>
+      {/* Android est en bord à bord : la fenêtre ne se redimensionne plus pour le clavier, la vue s'en écarte elle-même. */}
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
+        <SafeAreaView className="flex-1" edges={edges}>
+          {header ? (
+            <View className="pr-6" style={{ paddingLeft: texture.contentInset }}>
+              {header}
+            </View>
+          ) : null}
+          {scroll && !list ? (
+            <ScrollView contentContainerClassName="flex-grow" keyboardShouldPersistTaps="handled">
+              {content}
+            </ScrollView>
+          ) : (
+            content
+          )}
+          {footer ? <View className="border-t-[1.5px] border-ink bg-card px-5 pb-4 pt-3">{footer}</View> : null}
+        </SafeAreaView>
+      </KeyboardAvoidingView>
     </NotebookPage>
   );
 }

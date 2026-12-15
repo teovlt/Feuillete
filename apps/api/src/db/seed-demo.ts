@@ -33,7 +33,7 @@ const PEOPLE = [
 const { db, client } = createDb(env.DATABASE_URL, { max: 2 });
 try {
   await seedIngredients(db);
-  await seedOfficialRecipes(db);
+  await seedOfficialRecipes(db, { storage: localStorage(env.UPLOAD_DIR) });
   const auth = createAuth(db, env, { mailer: logMailer(console), storage: localStorage(env.UPLOAD_DIR) });
 
   const ids: Record<string, string> = {};

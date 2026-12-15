@@ -32,6 +32,7 @@ WORKDIR /app
 COPY --from=prod-deps /out/node_modules apps/api/node_modules
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY apps/api/drizzle apps/api/drizzle
+COPY apps/api/seed-photos apps/api/seed-photos
 COPY apps/api/package.json apps/api/
 COPY apps/api/docker/entrypoint.sh /usr/local/bin/feuillete-entrypoint
 RUN chmod +x /usr/local/bin/feuillete-entrypoint && mkdir -p /data/uploads && chown -R node:node /data
