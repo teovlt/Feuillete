@@ -1,7 +1,8 @@
 # Feuilleté : consignes pour Claude Code
 
 Refonte de l'ancienne app web TuppaGram (dans `legacy/`) en app Android Expo + API Fastify, monorepo pnpm + Turborepo.
-Pour reprendre le travail : lire d'abord [docs/PHASE-7.md](docs/PHASE-7.md) (état, installation, plan de la phase en cours),
+Pour reprendre le travail : lire d'abord [docs/PHASE-8.md](docs/PHASE-8.md) (phase en cours : publication sur Google Play,
+ce qui est en ligne et ce qui reste), [docs/PHASE-7.md](docs/PHASE-7.md) § 2 pour installer un nouvel ordinateur,
 puis au besoin [README.md](README.md), [docs/REFONTE.md](docs/REFONTE.md), [docs/SPEC.md](docs/SPEC.md) et [docs/DA.md](docs/DA.md).
 Pour l'app : suivre aussi [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md) (Expo SDK 58, doc versionnée, `npx expo install`).
 
