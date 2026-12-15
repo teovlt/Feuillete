@@ -88,6 +88,9 @@ ${opts.body}
 </html>`;
 }
 
+/** Pictogramme de l'app (docs/design/assets/app-icon-full.svg), le même que le logo de l'écran de connexion Google. */
+const MARK = `<svg width="96" height="96" viewBox="0 0 108 108" role="img" aria-label="Logo ${APP_NAME}"><rect width="108" height="108" rx="24" fill="#FFFDF8"/><g transform="rotate(-8 54 54)"><circle cx="54" cy="54" r="29" fill="none" stroke="#1E2A47" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.21 32" transform="rotate(-13.39 54 54)"/><text x="54" y="67" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="36" fill="#1E2A47">F</text><circle cx="74.51" cy="33.49" r="4.6" fill="#C23A22"/></g></svg>`;
+
 const notFoundPage = (url: string) =>
   page({
     title: "Page introuvable",
@@ -186,6 +189,32 @@ ${r.tip ? `<p><em>${escape(r.tip)}</em></p>` : ""}
       return page({ title: d.title, description: d.intro, url: `${base}${LEGAL_PATHS[doc]}`, body: legalBody(d) });
     });
   }
+
+  /**
+   * Page d'accueil publique : à quoi sert l'app, sans connexion. Google l'exige pour l'écran de connexion
+   * « Continuer avec Google » (même nom que l'app, objectif expliqué, liens vers les pages légales).
+   */
+  app.get("/", async (_request, reply) => {
+    reply.type("text/html; charset=utf-8");
+    return page({
+      title: "Ton carnet de recettes",
+      description: `${APP_NAME} est une app Android pour garder tes recettes, les cuisiner pas à pas et les partager avec tes proches.`,
+      url: `${base}/`,
+      body: `<p style="margin:28px 0 0">${MARK}</p>
+<h1>${APP_NAME}</h1>
+<p><strong>${APP_NAME}</strong> est une application Android gratuite et sans publicité pour garder tes recettes, les cuisiner pas à pas et les partager avec tes proches.</p>
+<div class="card"><h2>Ce que tu peux faire</h2><ul>
+<li>Écrire tes recettes : ingrédients, étapes, photos ; les quantités s'adaptent au nombre de personnes.</li>
+<li>Cuisiner en mode pas à pas, avec des minuteurs qui se lancent depuis les étapes.</li>
+<li>Tamponner « Je l'ai fait » les plats que tu as cuisinés, et suivre ce que cuisinent tes proches.</li>
+<li>Trouver quoi cuisiner avec ce qu'il y a dans ton frigo, et faire ta liste de courses rangée par rayon.</li>
+</ul></div>
+<div class="card"><h2>Ton compte</h2>
+<p>Tu crées ton compte avec ton email et un mot de passe, ou avec « Continuer avec Google ». Avec Google, ${APP_NAME} ne reçoit que ton nom, ton adresse email et ta photo de profil, seulement pour créer ton compte et t'identifier. Rien n'est publié ni partagé en ton nom.</p>
+<p class="meta">Le détail est dans la <a href="/confidentialite">politique de confidentialité</a>. Tu peux <a href="/compte/supprimer">supprimer ton compte</a> à tout moment.</p></div>
+<p class="meta"><a href="/confidentialite">Confidentialité</a> · <a href="/conditions">Conditions d'utilisation</a> · <a href="/compte/supprimer">Supprimer mon compte</a></p>`,
+    });
+  });
 
   /** Suppression du compte : page web exigée par le Play Store, en plus du bouton dans l'app. */
   app.get("/compte/supprimer", async (_request, reply) => {

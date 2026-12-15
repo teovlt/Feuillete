@@ -142,6 +142,16 @@ describe("pages de partage", () => {
     expect((await app.inject({ method: "GET", url: `/u/${lea.username}` })).statusCode).toBe(404);
   });
 
+  it("page d'accueil publique : nom de l'app, objectif et liens légaux, sans connexion", async () => {
+    const page = await app.inject({ method: "GET", url: "/" });
+    expect(page.statusCode).toBe(200);
+    expect(page.headers["content-type"]).toContain("text/html");
+    expect(page.body).toContain("<h1>Feuilleté</h1>");
+    expect(page.body).toContain("garder tes recettes");
+    expect(page.body).toContain('href="/confidentialite"');
+    expect(page.body).toContain('href="/conditions"');
+  });
+
   it("page de suppression de compte et liens d'app Android", async () => {
     const page = await app.inject({ method: "GET", url: "/compte/supprimer" });
     expect(page.statusCode).toBe(200);
