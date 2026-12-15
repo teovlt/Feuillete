@@ -106,7 +106,8 @@ export function RecipeCard({ recipe, variant = "large", onPress, stamped, badge,
       <Card onPress={onPress} accessibilityLabel={label} className="overflow-hidden">
         <RecipePhoto uri={recipe.cover} height={92} />
         <View className="gap-1 border-t-[1.5px] border-ink px-2.5 py-2">
-          <Text variant="cardTitle" className="text-[14px] leading-[18px]" numberOfLines={2}>
+          {/* Deux lignes réservées : toutes les cartes d'un carrousel gardent la même hauteur. */}
+          <Text variant="cardTitle" className="min-h-[36px] text-[14px] leading-[18px]" numberOfLines={2}>
             {recipe.title}
           </Text>
           <View className="flex-row items-center gap-1">

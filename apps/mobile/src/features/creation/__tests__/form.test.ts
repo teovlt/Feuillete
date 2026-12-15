@@ -154,6 +154,10 @@ describe("validation avant publication", () => {
     expect(firstErrorStep({ steps: "x" })).toBe(2);
   });
 
+  it("exige une photo du plat", () => {
+    expect(validateForPublish(completeForm({ photos: [] })).photos).toBe("Ajoute au moins une photo du plat.");
+  });
+
   it("attend la fin de l'envoi des photos", () => {
     const uploading = { id: "p", uri: "f", key: null, url: null, status: "uploading" as const, progress: 0.3, error: null };
     expect(validateForPublish(completeForm({ photos: [uploading] })).photos).toBe("Attends la fin de l'envoi des photos.");

@@ -15,10 +15,12 @@ type CheckboxProps = {
   label?: string;
   children?: ReactNode;
   disabled?: boolean;
+  /** Case à cocher obligatoire laissée vide : bord et libellé tomate. */
+  error?: boolean;
 };
 
 /** Case à cocher : tomate cochée, trait blanc en partie. Toute la ligne (48 dp) est cliquable. */
-export function Checkbox({ checked, indeterminate = false, onChange, label, children, disabled }: CheckboxProps) {
+export function Checkbox({ checked, indeterminate = false, onChange, label, children, disabled, error = false }: CheckboxProps) {
   const { colors } = useTheme();
   const on = checked || indeterminate;
   return (
@@ -31,7 +33,7 @@ export function Checkbox({ checked, indeterminate = false, onChange, label, chil
       className={`min-h-12 flex-row items-center gap-3 ${disabled ? "opacity-40" : ""}`}
     >
       <View
-        className={`h-[22px] w-[22px] items-center justify-center rounded-[4px] border-[1.5px] border-ink ${on ? "bg-tomato" : "bg-card"}`}
+        className={`h-[22px] w-[22px] items-center justify-center rounded-[4px] ${error ? "border-2 border-tomato" : "border-[1.5px] border-ink"} ${on ? "bg-tomato" : "bg-card"}`}
       >
         {indeterminate ? (
           <View className="h-[2.5px] w-2.5 rounded-sm bg-on-tomato" />
@@ -40,7 +42,7 @@ export function Checkbox({ checked, indeterminate = false, onChange, label, chil
         ) : null}
       </View>
       {label ? (
-        <Text className="flex-1" variant="body">
+        <Text className="flex-1" variant="body" tone={error ? "tomato" : undefined}>
           {label}
         </Text>
       ) : null}

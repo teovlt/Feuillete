@@ -23,7 +23,6 @@ export default function Cravings() {
             key={c}
             label={CRAVING_LABELS[c]}
             icon={CRAVING_ICONS[c]}
-            tone={c === "veggie" ? "basil" : "ink"}
             selected={choices.cravings.includes(c)}
             onPress={() => toggle("cravings", c)}
           />

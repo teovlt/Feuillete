@@ -394,7 +394,7 @@ function addError(errors: FieldErrors, key: string, message: string) {
   if (errors[key] === undefined) errors[key] = message;
 }
 
-/** Ce qui empêche de publier, champ par champ (mêmes règles que l'API, plus les photos en cours d'envoi). */
+/** Ce qui empêche de publier, champ par champ (règles de l'API, plus une photo du plat et les envois en cours). */
 export function validateForPublish(form: RecipeForm): FieldErrors {
   const errors: FieldErrors = {};
   const payload = toPayload(form);
@@ -405,7 +405,9 @@ export function validateForPublish(form: RecipeForm): FieldErrors {
     if (problem) addError(errors, `ingredients.${entry.id}`, problem);
   }
   const allPhotos = [...form.photos, ...form.steps.flatMap((s) => (s.photo ? [s.photo] : []))];
-  if (allPhotos.some((p) => p.status === "uploading")) addError(errors, "photos", "Attends la fin de l'envoi des photos.");
+  // Une photo du plat au moins : sans elle, la carte n'affiche qu'une assiette vide dans les fils.
+  if (form.photos.length === 0) addError(errors, "photos", "Ajoute au moins une photo du plat.");
+  else if (allPhotos.some((p) => p.status === "uploading")) addError(errors, "photos", "Attends la fin de l'envoi des photos.");
   else if (allPhotos.some((p) => p.status === "error"))
     addError(errors, "photos", "Une photo n'a pas pu être envoyée : réessaie ou retire-la.");
   if (payload.body.prepMinutes + payload.body.cookMinutes === 0)

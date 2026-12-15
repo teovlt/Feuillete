@@ -97,7 +97,7 @@ describe("inscription", () => {
     await fireEvent.changeText(screen.getByLabelText("Mot de passe"), "dix-caracteres");
     await fireEvent.press(screen.getByRole("button", { name: "Créer mon carnet" }));
     expect(client.signUp.email).not.toHaveBeenCalled();
-    expect(screen.getByText("Il faut accepter les conditions pour créer un compte.")).toBeOnTheScreen();
+    expect(screen.getByText("Coche la case pour accepter les conditions.")).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole("checkbox", { name: /J'accepte les conditions/ }));
     await fireEvent.press(screen.getByRole("button", { name: "Créer mon carnet" }));

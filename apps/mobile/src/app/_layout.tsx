@@ -7,8 +7,11 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { View } from "react-native";
+
 import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
+import { Loader } from "@/components/Loader";
 import { Screen } from "@/components/Screen";
 import { ToastProvider } from "@/components/Toast";
 import { useFirstStampPrompt, usePushNotifications } from "@/features/notifications/push";
@@ -63,10 +66,15 @@ function RootNavigator() {
   const signedIn = Boolean(session);
   const ready = fontsLoaded && !isPending && (!signedIn || !me.isPending);
   const onboarded = isOnboarded(me.data);
+  // Seul le premier chargement retient l'écran de lancement. Ensuite, Better Auth relit la session à chaque retour
+  // dans l'app et, tant qu'il n'y en a pas (inscription en cours), repasse isPending à vrai : démonter la pile
+  // ramenait alors à l'écran de bienvenue et effaçait le formulaire.
+  const [booted, setBooted] = useState(false);
+  if (ready && !booted) setBooted(true);
 
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
+    if (booted) void SplashScreen.hideAsync();
+  }, [booted]);
 
   // Jeton push renvoyé à chaque ouverture de session (sans effet tant que la permission n'est pas donnée).
   useEffect(() => {
@@ -75,12 +83,23 @@ function RootNavigator() {
 
   // Notifications (lot 7) : toucher un push ouvre le bon écran ; au premier tampon reçu, sur les onglets,
   // l'écran d'explication propose d'activer les notifications.
-  const inApp = ready && signedIn && onboarded;
+  const inApp = booted && signedIn && onboarded && !me.isPending;
   const segments = useSegments();
   usePushNotifications(inApp);
   useFirstStampPrompt(inApp && segments[0] === "(tabs)");
 
-  if (!ready) return null;
+  if (!booted) return null;
+
+  // Juste après l'inscription ou la connexion, le compte se charge : un sablier plutôt qu'une page vide.
+  if (signedIn && me.isPending) {
+    return (
+      <Screen scroll={false}>
+        <View className="flex-1 items-center justify-center">
+          <Loader size={40} label="Ouverture de ton carnet" />
+        </View>
+      </Screen>
+    );
+  }
 
   if (signedIn && me.isError && !me.data) {
     return (

@@ -1,11 +1,22 @@
 /** Données et doublures de test de l'écran Créer (phase 6, lot 4). */
 import { type RecipeDetail } from "@feuillete/shared";
 
-import { emptyLine, emptyStep, newRecipeForm, type RecipeForm } from "@/features/creation/form";
+import { emptyLine, emptyStep, newRecipeForm, type PhotoState, type RecipeForm } from "@/features/creation/form";
 import { gratin, lea } from "@/dev/fixtures";
 
 export const RECIPE_ID = "00000000-0000-4000-8000-00000000abcd";
 export const FLOUR_ID = "00000000-0000-4000-8000-0000000000f1";
+
+/** Photo de couverture déjà envoyée : une photo du plat est exigée pour publier. */
+export const COVER: PhotoState = {
+  id: "cover",
+  uri: null,
+  key: "u/me/00000000-0000-4000-8000-0000000000c0.webp",
+  url: "http://x/cover.webp",
+  status: "done",
+  progress: 1,
+  error: null,
+};
 
 /** Une recette complète, prête à publier. */
 export function completeForm(patch: Partial<RecipeForm> = {}): RecipeForm {
@@ -16,6 +27,7 @@ export function completeForm(patch: Partial<RecipeForm> = {}): RecipeForm {
     cookMinutes: "35",
     ingredients: [emptyLine("200 g de farine"), emptyLine("4 pommes")],
     steps: [emptyStep("Enfourner 35 min.")],
+    photos: [COVER],
     ...patch,
   };
 }
@@ -35,7 +47,7 @@ export function detail(patch: Partial<RecipeDetail> = {}): RecipeDetail {
     seasonMonths: [],
     allergens: [],
     commentCount: 0,
-    photos: [],
+    photos: [{ key: COVER.key!, url: COVER.url!, width: 1200, height: 900 }],
     ingredients: [
       {
         id: "00000000-0000-4000-8000-000000000101",
