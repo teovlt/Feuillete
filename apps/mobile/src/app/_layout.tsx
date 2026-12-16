@@ -1,7 +1,7 @@
 import "@/theme/global.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack, useSegments } from "expo-router";
+import { type Href, router, Stack, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -13,12 +13,13 @@ import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { Loader } from "@/components/Loader";
 import { Screen } from "@/components/Screen";
+import { Splash } from "@/components/Splash";
 import { ToastProvider } from "@/components/Toast";
 import { useFirstStampPrompt, usePushNotifications } from "@/features/notifications/push";
 import { signOut, useSession } from "@/lib/auth-client";
 import { isOnboarded, useMe } from "@/lib/me";
 import { registerPushToken } from "@/lib/notifications";
-import { ThemePreferenceProvider, ThemeProvider, useAppFonts, useTheme } from "@/theme";
+import { ThemePreferenceProvider, ThemeProvider, useAppFonts, useTheme, useThemePreference } from "@/theme";
 import { ApiError } from "@/lib/api";
 
 void SplashScreen.preventAutoHideAsync();
@@ -56,7 +57,7 @@ function ThemedStatusBar() {
 
 /**
  * Aiguillage : sans session → accès (bienvenue, connexion…) ; session sans onboarding → onboarding ;
- * sinon → l'app. L'écran de lancement reste affiché tant que les polices, la session et le compte chargent.
+ * sinon → l'app. L'écran de lancement (natif, puis animé) reste affiché tant que les polices, la session et le compte chargent.
  */
 function RootNavigator() {
   // Young Serif, Work Sans et Caveat, chargées avec expo-font avant de masquer l'écran de lancement.
@@ -72,9 +73,13 @@ function RootNavigator() {
   const [booted, setBooted] = useState(false);
   if (ready && !booted) setBooted(true);
 
+  // L'écran natif ne suit que le thème du téléphone : on le quitte dès que les polices et le thème choisi dans
+  // l'app sont prêts, pour l'écran de chargement animé (Splash) aux bonnes couleurs.
+  const themeReady = useThemePreference().ready;
+  const splashReady = fontsLoaded && themeReady;
   useEffect(() => {
-    if (booted) void SplashScreen.hideAsync();
-  }, [booted]);
+    if (splashReady) void SplashScreen.hideAsync();
+  }, [splashReady]);
 
   // Jeton push renvoyé à chaque ouverture de session (sans effet tant que la permission n'est pas donnée).
   useEffect(() => {
@@ -88,7 +93,30 @@ function RootNavigator() {
   usePushNotifications(inApp);
   useFirstStampPrompt(inApp && segments[0] === "(tabs)");
 
-  if (!booted) return null;
+  // Aiguillage explicite : « / » appartient à la fois à l'accueil, à l'onboarding et à la bienvenue. Après une
+  // inscription ou une connexion, le routeur restait sur un écran devenu interdit et n'affichait rien (page blanche) :
+  // on envoie vers le groupe autorisé dès que la session ou l'onboarding change.
+  const home: Href | null = !booted || (signedIn && me.isPending) ? null : !signedIn ? "/(auth)" : onboarded ? "/(tabs)" : "/(onboarding)";
+  const group = segments[0];
+  const shared =
+    group === undefined ||
+    group === "reset-password" ||
+    group === "legal" ||
+    group === "dev" ||
+    (signedIn && group === "notifications-permission");
+  const allowed =
+    home === "/(auth)"
+      ? group === "(auth)"
+      : home === "/(tabs)"
+        ? group !== "(auth)" && group !== "(onboarding)"
+        : group === "(onboarding)";
+  const misplaced = home !== null && !shared && !allowed;
+  const lost = home !== null && group === undefined;
+  useEffect(() => {
+    if (home && (misplaced || lost)) router.replace(home);
+  }, [home, misplaced, lost]);
+
+  if (!booted) return splashReady ? <Splash /> : null;
 
   // Juste après l'inscription ou la connexion, le compte se charge : un sablier plutôt qu'une page vide.
   if (signedIn && me.isPending) {

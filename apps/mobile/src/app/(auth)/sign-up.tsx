@@ -17,8 +17,6 @@ type Values = { name: string; username: string; email: string; password: string;
 type Errors = Partial<Record<keyof Values, string>>;
 
 const TERMS_ERROR = "Coche la case pour accepter les conditions.";
-/** Conditions oubliées en appuyant sur « Créer mon carnet » : le message s'affiche près du bouton, pas sous la case. */
-const TERMS_AT_BUTTON = "button";
 
 /** Inscription : Google en un geste, ou email + pseudo + mot de passe. Les CGU sont à accepter dans les deux cas. */
 export default function SignUp() {
@@ -48,8 +46,7 @@ export default function SignUp() {
     const parsed = signUpSchema.safeParse(values);
     if (!parsed.success) {
       const next = fieldErrors<keyof Values>(parsed.error);
-      // La case est en haut de l'écran : le message va près du bouton, là où l'on regarde en appuyant.
-      if (next.acceptTerms) next.acceptTerms = TERMS_AT_BUTTON;
+      if (next.acceptTerms) next.acceptTerms = TERMS_ERROR;
       setErrors(next);
       return;
     }
@@ -69,22 +66,6 @@ export default function SignUp() {
   return (
     <Screen header={<TopBar title="Créer mon carnet" onLeft={() => router.back()} />}>
       <Text variant="note">ton carnet t&apos;attend</Text>
-      <Checkbox
-        checked={values.acceptTerms}
-        onChange={set("acceptTerms")}
-        label="J'accepte les conditions et la politique de confidentialité"
-        error={Boolean(errors.acceptTerms)}
-      />
-      <View className="-mt-3 gap-1">
-        <LegalSentence prefix="Lire" />
-        {errors.acceptTerms === TERMS_ERROR ? (
-          <Text variant="bodySmall" tone="tomato" className="font-semibold" accessibilityLiveRegion="polite">
-            {errors.acceptTerms}
-          </Text>
-        ) : null}
-      </View>
-      <GoogleButton beforeStart={requireTerms} onError={setFormError} />
-      <OrDivider />
       <View className="gap-4">
         <TextField
           label="Prénom ou nom"
@@ -136,8 +117,25 @@ export default function SignUp() {
           error={errors.password}
         />
       </View>
-      <FormError message={formError ?? (errors.acceptTerms === TERMS_AT_BUTTON ? TERMS_ERROR : null)} />
+      {/* Les conditions juste avant les boutons : on les coche au moment de créer le carnet, par email ou avec Google. */}
+      <Checkbox
+        checked={values.acceptTerms}
+        onChange={set("acceptTerms")}
+        label="J'accepte les conditions et la politique de confidentialité"
+        error={Boolean(errors.acceptTerms)}
+      />
+      <View className="-mt-3 gap-1">
+        <LegalSentence prefix="Lire" />
+        {errors.acceptTerms ? (
+          <Text variant="bodySmall" tone="tomato" className="font-semibold" accessibilityLiveRegion="polite">
+            {errors.acceptTerms}
+          </Text>
+        ) : null}
+      </View>
+      <FormError message={formError} />
       <Button label="Créer mon carnet" onPress={submit} loading={loading} />
+      <OrDivider label="ou" />
+      <GoogleButton beforeStart={requireTerms} onError={setFormError} />
       <View className="flex-row flex-wrap items-center justify-center gap-1">
         <Text variant="bodySmall" tone="soft">
           Déjà un compte ?

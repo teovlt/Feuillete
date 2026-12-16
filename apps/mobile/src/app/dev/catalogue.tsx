@@ -3,6 +3,8 @@ import { type ReactNode, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Splash } from "@/components/Splash";
+
 import {
   AisleHeader,
   Avatar,
@@ -248,6 +250,10 @@ function BrandSection() {
           </Row>
         </View>
       </Row>
+      {/* Écran de chargement au lancement (tampon animé), en réduit. */}
+      <View className="h-[300px] overflow-hidden rounded-card border border-ink/15">
+        <Splash />
+      </View>
       <Row>
         <CoffeeStain />
         <Text variant="bodySmall" tone="soft" className="flex-1">

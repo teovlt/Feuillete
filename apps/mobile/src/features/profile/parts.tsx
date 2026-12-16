@@ -69,6 +69,7 @@ export function ProfileHeader({
   counts,
   onOpenList,
   actions,
+  onAvatarPress,
 }: {
   user: UserSummary;
   bio: string | null;
@@ -78,11 +79,17 @@ export function ProfileHeader({
   /** Sans lui (compte privé que je ne suis pas), les compteurs ne s'ouvrent pas. */
   onOpenList?: (list: "followers" | "following") => void;
   actions?: ReactNode;
+  /** Mon profil : toucher la photo pour la changer (badge appareil photo). */
+  onAvatarPress?: () => void;
 }) {
   return (
     <View className="gap-4">
       <View className="flex-row items-center gap-4">
-        <Avatar user={user} size={76} label={`Photo de ${user.name}`} />
+        {onAvatarPress ? (
+          <EditableAvatar user={user} onPress={onAvatarPress} />
+        ) : (
+          <Avatar user={user} size={76} label={`Photo de ${user.name}`} />
+        )}
         <View className="flex-1 gap-0.5">
           <Text variant="title" accessibilityRole="header" numberOfLines={2}>
             {user.name}
@@ -216,5 +223,23 @@ export function NotebookRow({
         <Icon name="forward" size={18} color={colors.inkSoft} />
       </View>
     </Card>
+  );
+}
+
+/** Ma photo sur mon profil : un badge appareil photo dit qu'on peut la toucher pour la changer. */
+function EditableAvatar({ user, onPress }: { user: UserSummary; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={user.image ? "Changer ma photo de profil" : "Ajouter une photo de profil"}
+      hitSlop={6}
+    >
+      <Avatar user={user} size={76} />
+      <View className="absolute -bottom-0.5 -right-0.5 h-7 w-7 items-center justify-center rounded-full border-2 border-paper bg-tomato">
+        <Icon name="camera" size={14} color={colors.onTomato} />
+      </View>
+    </Pressable>
   );
 }

@@ -8,7 +8,8 @@ export const THEME_CHOICES: readonly ThemeChoice[] = ["system", "light", "dark"]
 
 const STORAGE_KEY = "feuillete.theme";
 
-type Ctx = { choice: ThemeChoice; setChoice: (choice: ThemeChoice) => void };
+/** ready : le réglage gardé sur le téléphone est lu (avant, on suivrait le téléphone et l'écran de chargement clignoterait). */
+type Ctx = { choice: ThemeChoice; ready: boolean; setChoice: (choice: ThemeChoice) => void };
 
 const ThemePreferenceContext = createContext<Ctx | null>(null);
 
@@ -29,6 +30,7 @@ function applyToSystem(choice: ThemeChoice) {
  */
 export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
   const [choice, setChoiceState] = useState<ThemeChoice>("system");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -39,7 +41,10 @@ export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
           applyToSystem(stored);
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (alive) setReady(true);
+      });
     return () => {
       alive = false;
     };
@@ -48,13 +53,14 @@ export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Ctx>(
     () => ({
       choice,
+      ready,
       setChoice: (next) => {
         setChoiceState(next);
         applyToSystem(next);
         void AsyncStorage.setItem(STORAGE_KEY, next).catch(() => undefined);
       },
     }),
-    [choice],
+    [choice, ready],
   );
 
   return <ThemePreferenceContext.Provider value={value}>{children}</ThemePreferenceContext.Provider>;
@@ -62,5 +68,5 @@ export function ThemePreferenceProvider({ children }: { children: ReactNode }) {
 
 /** Le réglage courant et son modificateur ; hors fournisseur (tests, catalogue), on suit le téléphone. */
 export function useThemePreference(): Ctx {
-  return useContext(ThemePreferenceContext) ?? { choice: "system", setChoice: () => undefined };
+  return useContext(ThemePreferenceContext) ?? { choice: "system", ready: true, setChoice: () => undefined };
 }

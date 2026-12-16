@@ -58,6 +58,7 @@ export default function Profile() {
         isPrivate={data.profile.isPrivate}
         counts={data.counts}
         onOpenList={username ? (list) => router.push({ pathname: "/user/[username]/[list]", params: { username, list } }) : undefined}
+        onAvatarPress={() => router.push({ pathname: "/profile/edit", params: { photo: "1" } })}
         actions={<Button label="Modifier mon profil" variant="secondary" icon="edit" onPress={() => router.push("/profile/edit")} />}
       />
       {data.counts.pendingRequests > 0 ? (

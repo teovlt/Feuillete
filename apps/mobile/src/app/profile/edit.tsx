@@ -1,4 +1,5 @@
 import { LIMITS, type Me, profileUpdateSchema } from "@feuillete/shared";
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -50,7 +51,8 @@ function EditForm({ me }: { me: Me }) {
     city: me.profile.city ?? "",
   });
   const [avatar, setAvatar] = useState<AvatarDraft>({ state: "kept" });
-  const [photoSheet, setPhotoSheet] = useState(false);
+  // Arrivée en touchant ma photo sur le profil : le choix de la photo s'ouvre tout de suite.
+  const [photoSheet, setPhotoSheet] = useState(useLocalSearchParams<{ photo?: string }>().photo === "1");
   const [errors, setErrors] = useState<Errors>({});
 
   const set = (field: Field) => (text: string) => {
