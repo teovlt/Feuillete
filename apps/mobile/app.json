@@ -15,6 +15,7 @@
       }
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "package": "com.feuillete.myapp",
       "adaptiveIcon": {
         "backgroundColor": "#FFFDF8",

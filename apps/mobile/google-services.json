@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "679149311908",
+    "project_id": "feuillete-4e3c5",
+    "storage_bucket": "feuillete-4e3c5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:679149311908:android:6b2bd3701e47f0633dd331",
+        "android_client_info": {
+          "package_name": "com.feuillete.myapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwg8EaL4txQWRFCCofdvv2F2bQ7KrbIr4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
